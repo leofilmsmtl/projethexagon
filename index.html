@@ -4,9 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Projet Hexagon</title>
-<meta name="description" content="A territory game played on foot.">
+<meta name="description" content="Un jeu de territoire qui se joue dehors, à pied. Ta carte se dévoile là où tu passes. Les hexagones que tu prends, d’autres joueurs peuvent venir te les voler.">
 
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#FBF5E9">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cpath%20fill%3D'%237C62D9'%20d%3D'M20%203.6c1.5%200%202.9.4%204.2%201.1l8.4%204.9a8.4%208.4%200%200%201%204.2%207.3v6.2c0%203-1.6%205.800-4.2%207.300l-8.4%204.900a8.400%208.400%200%200%201-8.400%200l-8.400-4.900a8.400%208.400%200%200%201-4.200-7.300v-6.200c0-3%201.600-5.800%204.200-7.300l8.400-4.900A8.400%208.400%200%200%201%2020%203.600Z'%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="accueil/accueil-v3-icone.png">
+<link rel="canonical" href="https://projethexagon.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://projethexagon.com/">
+<meta property="og:title" content="Projet Hexagon">
+<meta property="og:description" content="Ta ville, un hexagone à la fois. Un jeu de territoire qui se joue dehors, à pied.">
+<meta property="og:image" content="https://projethexagon.com/accueil/accueil-v3-partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 :root { --papier: #FBF5E9; --champ: #FFFCF6; --encre: #2B2622; --doux: #6E655C; --trait: rgba(43, 38, 34, 0.14); --lavande: #7C62D9; --alerte: #8A3B1F;
@@ -163,6 +174,10 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 .carte::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; box-shadow: inset 0 0 0 3px var(--rive), inset 0 0 34px var(--rive); border-radius: 44px; }
 .carte.sable { --rive: rgba(196, 150, 60, 0.22); background: #F7E6BC; } .carte.vert { --rive: rgba(96, 148, 82, 0.22); background: #D6E8C6; }
 .carte.lilas { --rive: rgba(124, 98, 217, 0.2); background: #E1D7F3; } .carte.corail { --rive: rgba(214, 120, 84, 0.22); background: #FCD8C3; }
+.mots { display: flex; flex-direction: column; }
+.detail { margin: -10px 0 22px; color: var(--doux); font: 500 15.5px/1.45 var(--texte); min-height: 4.4em; }
+.carte h3 { min-height: 2.4em; }
+.fil { display: none; }
 .num { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-width: 38px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255, 252, 246, 0.6); opacity: 1; color: var(--doux); }
 .tel { border-radius: 24px; box-shadow: 0 0 0 1px rgba(43, 38, 34, 0.14), 0 24px 44px -30px rgba(43, 38, 34, 0.6); }
 /* La nuit du brouillard : ses étoiles, et un bord qui ondule contre le papier. */
@@ -226,11 +241,18 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
   #jeu > .dans > h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .cartes { display: block; margin: 0; }
   .carte, .carte:nth-child(even) { margin: 0; }
-  .carte { height: 100svh; min-height: 520px; border-radius: 0; -webkit-mask-box-image: none; mask-border: none; padding: 74px var(--gout) 22px; text-align: center;
-    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); justify-items: center; }   /* le numéro, le texte (autant de lignes qu'il faut), puis la boucle dans TOUT ce qui reste */
+  .carte { height: 100svh; min-height: 520px; border-radius: 0; -webkit-mask-box-image: none; mask-border: none; padding: 82px var(--gout) 16px; text-align: center;
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: 12px; justify-items: center; }   /* le numéro, le texte (autant de lignes qu'il faut), puis la boucle dans TOUT ce qui reste */
   .carte::after { border-radius: 0; box-shadow: inset 0 0 60px var(--rive); }
-  .num { align-self: center; }
-  .carte h3 { min-height: 0; margin: 10px 0 14px; max-width: 26ch; font-size: clamp(20px, 5.2vw, 28px); }
+  .mots { flex-direction: row; align-items: center; justify-content: center; gap: 10px; max-width: 100%; min-width: 0; }
+  .num { flex: none; min-width: 34px; height: 24px; padding: 0 8px; font-size: 12px; }
+  .carte h3 { min-height: 0; margin: 0; max-width: none; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(15px, 4.5vw, 22px); line-height: 1.25; }
+  .detail { display: none; }
+  /* Le fil : où l'on est dans les quatre gestes ; le trait du geste en cours avance avec sa boucle. */
+  .fil { position: fixed; z-index: 19; top: 66px; left: var(--gout); right: var(--gout); display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; opacity: 0; transition: opacity 250ms ease; pointer-events: none; }
+  .fil.montre { opacity: 1; }
+  .fil i { height: 3px; border-radius: 3px; background: rgba(43, 38, 34, 0.16); overflow: hidden; }
+  .fil i::after { content: ''; display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--encre); border-radius: 3px; }
   /* La boucle entière : aussi haute que l'écran le permet, sa largeur en découle ; si l'écran est trop étroit, l'inverse. */
   .carte .tel { margin: 0; aspect-ratio: 390 / 844; height: 100%; width: auto; max-width: 100%; min-height: 0; border-radius: clamp(18px, 4.6vw, 30px); }
   .carte .tel img, .carte .tel video { object-fit: contain; background: var(--nuit); }
@@ -253,9 +275,11 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 @media (prefers-reduced-motion: reduce) { .ouverture .heros img { animation: none !important; transform: translateX(calc((-100% + 100vw - 2 * var(--gout)) / 2)); } }
 /* Tablette, ou téléphone couché : le texte à gauche, la boucle entière à droite. */
 @media (min-width: 700px) and (max-width: 1080px), (pointer: coarse) and (min-width: 700px), (pointer: coarse) and (orientation: landscape) {
-  .carte { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); justify-items: start; column-gap: clamp(24px, 6vw, 80px); align-content: center; justify-content: center; text-align: left; padding: 74px clamp(24px, 7vw, 96px) 24px; }
-  .num { grid-column: 1; grid-row: 1; align-self: end; justify-self: start; }
-  .carte h3 { grid-column: 1; grid-row: 2; align-self: start; margin: 12px 0 0; max-width: 16ch; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.08; }
+  .carte { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); row-gap: 0; justify-items: start; padding-top: 74px; column-gap: clamp(24px, 6vw, 80px); align-content: center; justify-content: center; text-align: left; padding: 74px clamp(24px, 7vw, 96px) 24px; }
+  .mots { grid-column: 1; grid-row: 1 / span 2; align-self: center; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+  .carte h3 { margin: 14px 0 0; max-width: 14ch; white-space: normal; overflow: visible; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.08; }
+  .detail { display: block; margin: 16px 0 0; min-height: 0; max-width: 30ch; font-size: clamp(16px, 1.9vw, 20px); }
+  .fil { display: none; }
   .carte .tel { grid-column: 2; grid-row: 1 / span 2; height: 100%; max-height: calc(46vw * 844 / 390); align-self: center; }
   .beta .grille { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); }
 }
@@ -279,8 +303,8 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 <main>
 <section class="ouverture" aria-labelledby="t-ouverture"><div class="dans">
 <p class="puce rev"><span data-t="quebec">Fait au Québec.</span></p>
-<h1 id="t-ouverture" class="rev" style="--i:1"><span data-t="accroche">Ta ville, une case à la fois.</span></h1>
-<p class="ligne rev" style="--i:2"><span data-t="ligne">Un jeu de territoire qui se joue à pied. Marche pour dévoiler la carte, prends des cases, et garde-les face aux autres joueurs.</span></p>
+<h1 id="t-ouverture" class="rev" style="--i:1"><span data-t="accroche">Ta ville, un hexagone à la fois.</span></h1>
+<p class="ligne rev" style="--i:2"><span data-t="ligne">Un jeu de territoire qui se joue dehors, à pied. Ta carte se dévoile là où tu passes. Les hexagones que tu prends, d’autres joueurs peuvent venir te les voler.</span></p>
 <div class="appels rev" style="--i:3"><a class="btn" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a>
 <a class="btn fil" href="#jeu"><span data-t="voir">Voir le jeu</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v10M3.500 8.500 8 13l4.500-4.500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 <figure class="heros rev" style="--i:4"><picture><source media="(min-width: 761px), (orientation: portrait)" srcset="accueil/accueil-v3-ouverture-large.webp" width="1600" height="900">
@@ -290,23 +314,27 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 <h2 id="t-jeu" class="rev"><span data-t="comment">Comment ça se joue</span></h2>
 <ol class="cartes">
 <li class="carte sable rev" style="--i:0">
-<span class="num" aria-hidden="true">01</span>
-<h3><span data-t="marche">Marche. La carte se dévoile.</span></h3>
+<div class="mots"><span class="num" aria-hidden="true">01</span>
+<h3><span data-t="marche">Le brouillard se lève où tu marches</span></h3>
+<p class="detail"><span data-t="marcheD">Chaque hexagone traversé sort du brouillard et reste sur ta carte.</span></p></div>
 <figure class="tel" data-video="accueil/accueil-v3-marche.mp4" data-video-fr="accueil/accueil-v3-marche.mp4" data-video-en="accueil/accueil-v3-marche-en.mp4"><img src="accueil/accueil-v3-marche.webp" data-src-fr="accueil/accueil-v3-marche.webp" data-src-en="accueil/accueil-v3-marche-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altMarche" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
 </li>
 <li class="carte vert rev" style="--i:1">
-<span class="num" aria-hidden="true">02</span>
-<h3><span data-t="recolte">Récolte ce qui pousse sur ton chemin.</span></h3>
+<div class="mots"><span class="num" aria-hidden="true">02</span>
+<h3><span data-t="recolte">Récolte ce qui pousse en chemin</span></h3>
+<p class="detail"><span data-t="recolteD">Les cristaux servent à prendre un hexagone.</span></p></div>
 <figure class="tel" data-video="accueil/accueil-v3-recolte.mp4" data-video-fr="accueil/accueil-v3-recolte.mp4" data-video-en="accueil/accueil-v3-recolte-en.mp4"><img src="accueil/accueil-v3-recolte.webp" data-src-fr="accueil/accueil-v3-recolte.webp" data-src-en="accueil/accueil-v3-recolte-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altRecolte" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
 </li>
 <li class="carte lilas rev" style="--i:2">
-<span class="num" aria-hidden="true">03</span>
-<h3><span data-t="vol">Prends une case, ou vole celle d’un autre. Trois collées lèvent ton drapeau.</span></h3>
+<div class="mots"><span class="num" aria-hidden="true">03</span>
+<h3><span data-t="vol">Prends un hexagone ou vole-le</span></h3>
+<p class="detail"><span data-t="volD">À trois hexagones collés, ton drapeau se lève. Un autre joueur peut te les reprendre.</span></p></div>
 <figure class="tel" data-video="accueil/accueil-v3-garde.mp4" data-video-fr="accueil/accueil-v3-garde.mp4" data-video-en="accueil/accueil-v3-garde-en.mp4"><img src="accueil/accueil-v3-garde.webp" data-src-fr="accueil/accueil-v3-garde.webp" data-src-en="accueil/accueil-v3-garde-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altGarde" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
 </li>
 <li class="carte corail rev" style="--i:3">
-<span class="num" aria-hidden="true">04</span>
-<h3><span data-t="prendsMerveille">Prends une merveille. Elle rejoint ton Refuge.</span></h3>
+<div class="mots"><span class="num" aria-hidden="true">04</span>
+<h3><span data-t="prendsMerveille">Tes merveilles vont au Refuge</span></h3>
+<p class="detail"><span data-t="prendsMerveilleD">Une merveille coûte un rubis. Elle rejoint ta collection.</span></p></div>
 <figure class="tel" data-video="accueil/accueil-v3-merveilles.mp4" data-video-fr="accueil/accueil-v3-merveilles.mp4" data-video-en="accueil/accueil-v3-merveilles-en.mp4"><img src="accueil/accueil-v3-merveilles.webp" data-src-fr="accueil/accueil-v3-merveilles.webp" data-src-en="accueil/accueil-v3-merveilles-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altMerveilles" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
 </li>
 </ol>
@@ -315,13 +343,13 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 
 <div class="fin"><section class="section beta" id="beta" aria-labelledby="t-beta"><div class="dans grille">
 <div class="rev"><h2 id="t-beta"><span data-t="formT">Deviens bêta-testeur.</span></h2>
-<p class="sous"><span data-t="formS">La bêta est fermée. Chaque demande est lue, et les invitations partent par courriel.</span></p>
+<p class="sous"><span data-t="formS">La bêta est fermée pour l’instant. Chaque demande est lue avant qu’une invitation parte par courriel.</span></p>
 <ol class="etapes"><li><span data-t="etape1">Envoie ta demande.</span></li><li><span data-t="etape2">Elle est lue.</span></li><li><span data-t="etape3">Si elle est retenue, l’invitation arrive par courriel.</span></li></ol></div>
 <div class="fiche rev" style="--i:1" id="fiche">
 <form id="form" novalidate>
 <label><span class="lbl"><span data-t="champ">Ton courriel</span></span>
 <input type="email" name="courriel" id="courriel" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="aide-courriel err-courriel">
-<span class="aide" id="aide-courriel"><span data-t="champAide">Celui de ton compte Apple ou Google : l’invitation y est envoyée.</span></span></label>
+<span class="aide" id="aide-courriel"><span data-t="champAide">Utilise celui de ton compte Apple ou Google, c’est là que l’invitation est envoyée.</span></span></label>
 <p class="erreur" id="err-courriel" role="alert"></p>
 <fieldset aria-describedby="err-tel"><legend class="lbl"><span data-t="tel">Ton téléphone</span></legend>
 <div class="choix"><label><input type="radio" name="tel" value="iphone">iPhone</label><label><input type="radio" name="tel" value="android">Android</label></div></fieldset>
@@ -338,9 +366,10 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 <textarea name="pourquoi" id="pourquoi" maxlength="500" aria-describedby="err-pourquoi"></textarea>
 <span class="compte" id="compte" aria-hidden="true">0 / 500</span></label>
 <p class="erreur" id="err-pourquoi" role="alert"></p>
-<label class="coche"><input type="checkbox" id="accord" aria-describedby="err-accord"><span><span data-t="accord">J’ai 14 ans ou plus, et j’accepte que ma demande serve à gérer la bêta.</span></span></label>
+<label class="coche"><input type="checkbox" id="accord" aria-describedby="err-accord"><span><span data-t="accord">J’ai 14 ans ou plus et j’accepte que ma demande serve à gérer la bêta.</span></span></label>
 <p class="erreur" id="err-accord" role="alert"></p>
 <p class="legal"><span data-t="desabo">Tu peux faire effacer ta demande en tout temps.</span> <a href="https://projethexagon.com/confidentialite" data-lien="politique"><span data-t="politique">Politique de confidentialité</span></a></p>
+
 <button class="btn" type="submit"><span data-t="envoyer">Envoyer ma demande</span></button>
 <p class="note"><span data-t="envoiNote">Le bouton ouvre ton courriel, déjà rempli, adressé à contact@projethexagon.com.</span></p>
 </form>
@@ -355,9 +384,11 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 </div></footer>
 </div>
 </main>
+<div class="fil" id="fil" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="collant" id="collant"><a class="btn" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a></div>
 <script>
-const T = {"langue":{"en":"FR","fr":"EN"},"langueNom":{"en":"Lire en français","fr":"Read in English"},"navJeu":{"en":"The game","fr":"Le jeu"},"navMerveilles":{"en":"Wonders","fr":"Merveilles"},"navBeta":{"en":"Beta","fr":"Bêta"},"quebec":{"en":"Made in Québec.","fr":"Fait au Québec."},"accroche":{"en":"Your city, one hex at a time.","fr":"Ta ville, une case à la fois."},"ligne":{"en":"A territory game played on foot. Walk to uncover the map, take hexes, and hold them against other players.","fr":"Un jeu de territoire qui se joue à pied. Marche pour dévoiler la carte, prends des cases, et garde-les face aux autres joueurs."},"appel":{"en":"Apply for the beta","fr":"Demander l’accès à la bêta"},"voir":{"en":"See the game","fr":"Voir le jeu"},"comment":{"en":"How it plays","fr":"Comment ça se joue"},"marche":{"en":"Walk. The map uncovers itself.","fr":"Marche. La carte se dévoile."},"recolte":{"en":"Pick up what grows on your path.","fr":"Récolte ce qui pousse sur ton chemin."},"prends":{"en":"Hold to take a hex. Three in a row raise your flag.","fr":"Appuie pour prendre une case. Trois collées lèvent ton drapeau."},"garde":{"en":"Every hex can be taken, and taken back.","fr":"Chaque case peut être prise, et reprise."},"vol":{"en":"Take a hex, or steal one. Three in a row raise your flag.","fr":"Prends une case, ou vole celle d’un autre. Trois collées lèvent ton drapeau."},"prendsMerveille":{"en":"Take a wonder. It joins your Realm.","fr":"Prends une merveille. Elle rejoint ton Refuge."},"merveilles":{"en":"And under the fog, wonders.","fr":"Et sous le brouillard, des merveilles."},"formT":{"en":"Become a beta tester.","fr":"Deviens bêta-testeur."},"formS":{"en":"The beta is closed. Every request is read, and invitations go out by email.","fr":"La bêta est fermée. Chaque demande est lue, et les invitations partent par courriel."},"etape1":{"en":"Send your request.","fr":"Envoie ta demande."},"etape2":{"en":"It gets read.","fr":"Elle est lue."},"etape3":{"en":"If it is accepted, the invitation arrives by email.","fr":"Si elle est retenue, l’invitation arrive par courriel."},"champ":{"en":"Your email","fr":"Ton courriel"},"champAide":{"en":"The one on your Apple or Google account: the invitation is sent there.","fr":"Celui de ton compte Apple ou Google : l’invitation y est envoyée."},"tel":{"en":"Your phone","fr":"Ton téléphone"},"pays":{"en":"Your country","fr":"Ton pays"},"paysChoisir":{"en":"Choose","fr":"Choisir"},"paysCA":{"en":"Canada","fr":"Canada"},"paysUS":{"en":"United States","fr":"États-Unis"},"paysAutre":{"en":"Another country","fr":"Un autre pays"},"regionCA":{"en":"Your province or territory","fr":"Ta province ou ton territoire"},"regionUS":{"en":"Your state","fr":"Ton État"},"regionAutre":{"en":"Which country?","fr":"Quel pays ?"},"ville":{"en":"Your city (optional)","fr":"Ta ville (facultatif)"},"errPays":{"en":"Choose your country, then your province or state.","fr":"Choisis ton pays, puis ta province ou ton État."},"pourquoi":{"en":"Why do you want to test the game?","fr":"Pourquoi veux-tu tester le jeu ?"},"accord":{"en":"I am 14 or older, and I agree that my request is used to run the beta.","fr":"J’ai 14 ans ou plus, et j’accepte que ma demande serve à gérer la bêta."},"envoyer":{"en":"Send my request","fr":"Envoyer ma demande"},"desabo":{"en":"You can have your request deleted at any time.","fr":"Tu peux faire effacer ta demande en tout temps."},"politique":{"en":"Privacy policy","fr":"Politique de confidentialité"},"errCourriel":{"en":"Enter a valid email.","fr":"Entre un courriel valide."},"errTel":{"en":"Choose your phone.","fr":"Choisis ton téléphone."},"errPourquoi":{"en":"Write a few words.","fr":"Écris quelques mots."},"errAccord":{"en":"Check the box to agree.","fr":"Coche la case pour accepter."},"refuge":{"en":"Your Realm keeps your wonders.","fr":"Ton Refuge garde tes merveilles."},"altRefuge":{"en":"In the game: the Realm, with the wonders found so far.","fr":"Dans le jeu : le Refuge, avec les merveilles trouvées jusqu’ici."},"envoiNote":{"en":"The button opens your email, already filled in, addressed to contact@projethexagon.com.","fr":"Le bouton ouvre ton courriel, déjà rempli, adressé à contact@projethexagon.com."},"merciPublic":{"en":"Your email is ready. Send it to complete your request.","fr":"Ton courriel est prêt. Envoie-le pour finir ta demande."},"merciAide":{"en":"Nothing opened? Write to","fr":"Rien ne s’est ouvert ? Écris à"},"sujet":{"en":"Projet Hexagon: beta request","fr":"Projet Hexagon : demande de bêta"},"credit":{"en":"Watercolor map: Stamen Design, CC BY 4.0. Data © OpenStreetMap.","fr":"Carte à l’aquarelle : Stamen Design, CC BY 4.0. Données © OpenStreetMap."},"conf":{"en":"Privacy","fr":"Confidentialité"},"supp":{"en":"Delete your account","fr":"Supprimer ton compte"},"contact":{"en":"Contact","fr":"Contact"},"altOuverture":{"en":"In the game.","fr":"Dans le jeu."},"altMarche":{"en":"In the game.","fr":"Dans le jeu."},"altRecolte":{"en":"In the game.","fr":"Dans le jeu."},"altPrends":{"en":"In the game: the Claim hex button is held; the dragon runs around the hex and draws its border.","fr":"Dans le jeu : le bouton « Prendre l’hex » est maintenu ; le dragon court autour de la case et trace son contour."},"altGarde":{"en":"In the game.","fr":"Dans le jeu."},"altMerveilles":{"en":"In the game.","fr":"Dans le jeu."},"alt-merveille-1":{"en":"A wonder in the game: a kraken around a ship.","fr":"Une merveille du jeu : un kraken autour d’un navire."},"alt-merveille-2":{"en":"A wonder in the game: a Far West train station.","fr":"Une merveille du jeu : une gare du Far West."},"alt-merveille-3":{"en":"A wonder in the game.","fr":"Une merveille du jeu."},"alt-merveille-4":{"en":"A wonder in the game.","fr":"Une merveille du jeu."}}, LIENS = {"conf":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"politique":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"supp":{"en":"https://projethexagon.com/en/delete-account","fr":"https://projethexagon.com/suppression-compte"},"contact":{"en":"mailto:contact@projethexagon.com","fr":"mailto:contact@projethexagon.com"}}, PUBLIC = true, PROVINCES = [["Alberta","Alberta"],["Colombie-Britannique","British Columbia"],["Île-du-Prince-Édouard","Prince Edward Island"],["Manitoba","Manitoba"],["Nouveau-Brunswick","New Brunswick"],["Nouvelle-Écosse","Nova Scotia"],["Nunavut","Nunavut"],["Ontario","Ontario"],["Québec","Quebec"],["Saskatchewan","Saskatchewan"],["Terre-Neuve-et-Labrador","Newfoundland and Labrador"],["Territoires du Nord-Ouest","Northwest Territories"],["Yukon","Yukon"]], ETATS = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"];
+const T = {"langue":{"en":"FR","fr":"EN"},"langueNom":{"en":"Lire en français","fr":"Read in English"},"navJeu":{"en":"The game","fr":"Le jeu"},"navMerveilles":{"en":"Wonders","fr":"Merveilles"},"navBeta":{"en":"Beta","fr":"Bêta"},"quebec":{"en":"Made in Québec.","fr":"Fait au Québec."},"accroche":{"en":"Your city, one hexagon at a time.","fr":"Ta ville, un hexagone à la fois."},"ligne":{"en":"A territory game you play outside, on foot. Your map uncovers wherever you walk. The hexagons you take can be stolen by other players.","fr":"Un jeu de territoire qui se joue dehors, à pied. Ta carte se dévoile là où tu passes. Les hexagones que tu prends, d’autres joueurs peuvent venir te les voler."},"appel":{"en":"Apply for the beta","fr":"Demander l’accès à la bêta"},"voir":{"en":"See the game","fr":"Voir le jeu"},"comment":{"en":"How it plays","fr":"Comment ça se joue"},"marche":{"en":"The fog lifts where you walk","fr":"Le brouillard se lève où tu marches"},"marcheD":{"en":"Every hexagon you cross comes out of the fog and stays on your map.","fr":"Chaque hexagone traversé sort du brouillard et reste sur ta carte."},"recolte":{"en":"Pick up what grows on your way","fr":"Récolte ce qui pousse en chemin"},"recolteD":{"en":"Crystals are what you spend to take a hexagon.","fr":"Les cristaux servent à prendre un hexagone."},"prends":{"en":"Hold to take a hex. Three in a row raise your flag.","fr":"Appuie pour prendre une case. Trois collées lèvent ton drapeau."},"garde":{"en":"Every hex can be taken, and taken back.","fr":"Chaque case peut être prise, et reprise."},"vol":{"en":"Take a hexagon or steal one","fr":"Prends un hexagone ou vole-le"},"volD":{"en":"With three side by side, your flag goes up. Another player can take them back.","fr":"À trois hexagones collés, ton drapeau se lève. Un autre joueur peut te les reprendre."},"prendsMerveille":{"en":"Your wonders go to the Realm","fr":"Tes merveilles vont au Refuge"},"prendsMerveilleD":{"en":"A wonder costs one ruby. It joins your collection.","fr":"Une merveille coûte un rubis. Elle rejoint ta collection."},"merveilles":{"en":"The fog hides wonders.","fr":"Le brouillard cache des merveilles."},"formT":{"en":"Become a beta tester.","fr":"Deviens bêta-testeur."},"formS":{"en":"The beta is closed for now. Every request is read before an invitation goes out by email.","fr":"La bêta est fermée pour l’instant. Chaque demande est lue avant qu’une invitation parte par courriel."},"etape1":{"en":"Send your request.","fr":"Envoie ta demande."},"etape2":{"en":"It gets read.","fr":"Elle est lue."},"etape3":{"en":"If it is accepted, the invitation arrives by email.","fr":"Si elle est retenue, l’invitation arrive par courriel."},"champ":{"en":"Your email","fr":"Ton courriel"},"champAide":{"en":"Use the one on your Apple or Google account, since the invitation is sent there.","fr":"Utilise celui de ton compte Apple ou Google, c’est là que l’invitation est envoyée."},"tel":{"en":"Your phone","fr":"Ton téléphone"},"pays":{"en":"Your country","fr":"Ton pays"},"paysChoisir":{"en":"Choose","fr":"Choisir"},"paysCA":{"en":"Canada","fr":"Canada"},"paysUS":{"en":"United States","fr":"États-Unis"},"paysAutre":{"en":"Another country","fr":"Un autre pays"},"regionCA":{"en":"Your province or territory","fr":"Ta province ou ton territoire"},"regionUS":{"en":"Your state","fr":"Ton État"},"regionAutre":{"en":"Which country?","fr":"Quel pays ?"},"ville":{"en":"Your city (optional)","fr":"Ta ville (facultatif)"},"errPays":{"en":"Choose your country, then your province or state.","fr":"Choisis ton pays, puis ta province ou ton État."},"pourquoi":{"en":"Why do you want to test the game?","fr":"Pourquoi veux-tu tester le jeu ?"},"accord":{"en":"I am 14 or older and I agree that my request is used to run the beta.","fr":"J’ai 14 ans ou plus et j’accepte que ma demande serve à gérer la bêta."},"envoyer":{"en":"Send my request","fr":"Envoyer ma demande"},"desabo":{"en":"You can have your request deleted at any time.","fr":"Tu peux faire effacer ta demande en tout temps."},"politique":{"en":"Privacy policy","fr":"Politique de confidentialité"},"errCourriel":{"en":"Enter a valid email.","fr":"Entre un courriel valide."},"errTel":{"en":"Choose your phone.","fr":"Choisis ton téléphone."},"errPourquoi":{"en":"Write a few words.","fr":"Écris quelques mots."},"errAccord":{"en":"Check the box to agree.","fr":"Coche la case pour accepter."},"refuge":{"en":"Your Realm keeps your wonders.","fr":"Ton Refuge garde tes merveilles."},"altRefuge":{"en":"In the game: the Realm, with the wonders found so far.","fr":"Dans le jeu : le Refuge, avec les merveilles trouvées jusqu’ici."},"envoiNote":{"en":"The button opens your email, already filled in, addressed to contact@projethexagon.com.","fr":"Le bouton ouvre ton courriel, déjà rempli, adressé à contact@projethexagon.com."},"merciPublic":{"en":"Your email is ready. Send it to complete your request.","fr":"Ton courriel est prêt. Envoie-le pour finir ta demande."},"merciAide":{"en":"Nothing opened? Write to","fr":"Rien ne s’est ouvert ? Écris à"},"sujet":{"en":"Projet Hexagon: beta request","fr":"Projet Hexagon : demande de bêta"},"credit":{"en":"Watercolor map: Stamen Design, CC BY 4.0. Data © OpenStreetMap.","fr":"Carte à l’aquarelle : Stamen Design, CC BY 4.0. Données © OpenStreetMap."},"conf":{"en":"Privacy","fr":"Confidentialité"},"supp":{"en":"Delete your account","fr":"Supprimer ton compte"},"contact":{"en":"Contact","fr":"Contact"},"altOuverture":{"en":"In the game.","fr":"Dans le jeu."},"altMarche":{"en":"In the game.","fr":"Dans le jeu."},"altRecolte":{"en":"In the game.","fr":"Dans le jeu."},"altPrends":{"en":"In the game: the Claim hex button is held; the dragon runs around the hex and draws its border.","fr":"Dans le jeu : le bouton « Prendre l’hex » est maintenu ; le dragon court autour de la case et trace son contour."},"altGarde":{"en":"In the game.","fr":"Dans le jeu."},"altMerveilles":{"en":"In the game.","fr":"Dans le jeu."},"alt-merveille-1":{"en":"A wonder in the game: a kraken around a ship.","fr":"Une merveille du jeu : un kraken autour d’un navire."},"alt-merveille-2":{"en":"A wonder in the game: a Far West train station.","fr":"Une merveille du jeu : une gare du Far West."},"alt-merveille-3":{"en":"A wonder in the game.","fr":"Une merveille du jeu."},"alt-merveille-4":{"en":"A wonder in the game.","fr":"Une merveille du jeu."}}, LIENS = {"conf":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"politique":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"supp":{"en":"https://projethexagon.com/en/delete-account","fr":"https://projethexagon.com/suppression-compte"},"contact":{"en":"mailto:contact@projethexagon.com","fr":"mailto:contact@projethexagon.com"}}, PUBLIC = true, PROVINCES = [["Alberta","Alberta"],["Colombie-Britannique","British Columbia"],["Île-du-Prince-Édouard","Prince Edward Island"],["Manitoba","Manitoba"],["Nouveau-Brunswick","New Brunswick"],["Nouvelle-Écosse","Nova Scotia"],["Nunavut","Nunavut"],["Ontario","Ontario"],["Québec","Quebec"],["Saskatchewan","Saskatchewan"],["Terre-Neuve-et-Labrador","Newfoundland and Labrador"],["Territoires du Nord-Ouest","Northwest Territories"],["Yukon","Yukon"]], ETATS = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"];
+const SERVEUR = "", AFFICHEE = Date.now();
 let langue = 'fr';
 try { const p = new URLSearchParams(location.search).get('lang'), g = localStorage.getItem('hexagon-langue'); langue = p === 'en' || p === 'fr' ? p : g === 'en' || g === 'fr' ? g : ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en'); } catch (e) { langue = 'fr'; }
 function poser() {
@@ -422,6 +453,13 @@ if ('IntersectionObserver' in window) {
     }
   }, { threshold: [0, 0.35, 0.5, 0.8, 1] });
   for (const f of fiches) vue.observe(f);
+  // Le fil de progression : les gestes déjà vus sont pleins, celui en cours avance avec sa boucle.
+  const fil = document.getElementById('fil'), traits = fil ? [...fil.children] : [], gestes = fiches.filter(f => f.closest('.carte'));
+  let enCours = -1;
+  const poserFil = () => { fil.classList.toggle('montre', immersif.matches && enCours >= 0); traits.forEach((x, k) => { if (k !== enCours) x.style.setProperty('--p', k < enCours ? 1 : 0); }); };
+  gestes.forEach((f, k) => { const v = f.querySelector('video'); v.addEventListener('timeupdate', () => { if (k === enCours && v.duration) traits[k].style.setProperty('--p', Math.min(1, v.currentTime / v.duration)); }); });
+  const filVue = new IntersectionObserver(es => { for (const e of es) { const k = gestes.indexOf(e.target.querySelector('.tel')); if (e.intersectionRatio >= 0.8) enCours = k; else if (k === enCours && e.intersectionRatio < 0.5) enCours = -1; } poserFil(); }, { threshold: [0, 0.5, 0.8, 1] });
+  for (const f of gestes) filVue.observe(f.closest('.carte'));
   // La première boucle est prête dès l'ouverture de la page sur téléphone : elle part au premier glissé.
   if (immersif.matches && fiches[0]) charger(fiches[0]);
 }
@@ -443,6 +481,38 @@ window.__poserRegion = poserRegion;
 // La demande (maquette : rien n'est envoyé).
 const form = document.getElementById('form'), courriel = document.getElementById('courriel'), accord = document.getElementById('accord'), pourquoi = document.getElementById('pourquoi');
 pourquoi.addEventListener('input', () => { document.getElementById('compte').textContent = pourquoi.value.length + ' / 500'; });
+// La demande gardée par le serveur du jeu (dossier 72) : « reçue » SEULEMENT quand il répond qu'il l'a gardée (201) ;
+// sinon l'échec en mots simples, et la fiche reste remplie. « site » est le champ piège (invisible), « duree » le temps
+// passé depuis l'affichage de la page (un humain met bien plus que 3 secondes à remplir la fiche).
+let envoiEnCours = false;
+async function envoyerAuServeur(tel) {
+  if (envoiEnCours) return;
+  const bouton = form.querySelector('button[type="submit"]'), errEnvoi = document.getElementById('err-envoi');
+  errEnvoi.textContent = ''; envoiEnCours = true; bouton.disabled = true; bouton.textContent = T.envoiEnCours[langue];
+  const corps = { courriel: courriel.value.trim(), telephone: tel.value, pays: pays.value, region: pays.value === 'autre' ? '' : region.value,
+    autrePays: pays.value === 'autre' ? autrePays.value.trim() : '', ville: document.getElementById('ville').value.trim(), pourquoi: pourquoi.value.trim(),
+    accord: accord.checked, langue: langue, site: document.getElementById('site').value, duree: Date.now() - AFFICHEE };
+  let r = null, rep = {};
+  const arret = new AbortController(), minuterie = setTimeout(() => arret.abort(), 15000);
+  try {
+    r = await fetch(SERVEUR + '/v1/demandes-beta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps),
+      credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: arret.signal });
+    rep = await r.json().catch(() => ({}));
+  } catch (err) { r = null; }
+  clearTimeout(minuterie);
+  envoiEnCours = false; bouton.disabled = false; bouton.textContent = T.envoyer[langue];
+  if (r && r.status === 201 && rep.recue === true) { form.hidden = true; const m = document.getElementById('merci'); m.hidden = false; m.focus(); return; }
+  const CHAMPS = { courriel: ['err-courriel', 'errCourriel'], telephone: ['err-tel', 'errTel'], pays: ['err-pays', 'errPays'], region: ['err-pays', 'errPays'],
+    autrePays: ['err-pays', 'errPays'], pourquoi: ['err-pourquoi', 'errPourquoi'], accord: ['err-accord', 'errAccord'] };
+  if (r && rep.code === 'CHAMP_INVALIDE' && CHAMPS[rep.champ]) { document.getElementById(CHAMPS[rep.champ][0]).textContent = T[CHAMPS[rep.champ][1]][langue]; return; }
+  let texte = T.errEnvoi[langue];
+  if (r && rep.code === 'CHAMP_INVALIDE' && rep.champ === 'ville') texte = T.errVille[langue];
+  else if (r && r.status === 429) texte = T.errTrop[langue].replace('{n}', String(Math.max(1, Math.ceil((Number(r.headers.get('Retry-After')) || 600) / 60))));
+  else if (r && rep.code === 'COMPLET') texte = T.errComplet[langue];
+  else if (r && r.status >= 400 && r.status < 500) texte = T.errRefus[langue];
+  else if (r) texte = T.errServeur[langue];
+  errEnvoi.textContent = texte;
+}
 form.addEventListener('submit', e => {
   e.preventDefault();
   const tel = form.querySelector('input[name="tel"]:checked');
@@ -459,6 +529,7 @@ form.addEventListener('submit', e => {
   if (!okL) { (pays.value && pays.value !== 'autre' ? region : pays.value === 'autre' ? autrePays : pays).focus(); return; }
   if (!okP) { pourquoi.focus(); return; }
   if (!okA) { accord.focus(); return; }
+  if (SERVEUR) { envoyerAuServeur(tel); return; }
   if (PUBLIC) {
     // Pas de serveur : la demande part par le courriel du visiteur, qu'il envoie lui-même. Rien n'est gardé par la page.
     const ville = document.getElementById('ville').value.trim();
