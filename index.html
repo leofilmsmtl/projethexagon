@@ -200,6 +200,60 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 .refuge .heros { margin-top: clamp(24px, 3.4vw, 48px); }
 .pied .credit { flex-basis: 100%; color: var(--doux); font: 500 13px/1.5 var(--texte); }
 @media (max-width: 760px) { .carte { padding: 26px 22px 24px; } .ouverture::before { height: 620px; } }
+/* ===== Téléphone et tablette : une section par écran (Julien, 4 décembre 2026 : « si tu es sur un iPhone plein écran […] tu
+   swipes down, puis tu passes d'un à l'autre […] ça te cadre ton image sur la prochaine section […] super adaptatif à tous
+   les appareils […] j'ai enregistré mes vidéos pour un format iPhone, puis là, elles sont toutes rognées droite-gauche »).
+   Chaque geste prend tout l'écran, sur son lavis ; sa boucle est montrée ENTIÈRE, à la forme du téléphone, jamais rognée :
+   sa hauteur est celle de l'écran moins le texte, sa largeur suit. Le défilement se pose sur chaque section. L'ordinateur
+   (souris, grand écran) garde ses quatre fiches côte à côte. ===== */
+.tete .court { display: none; }
+.js .ouverture .rev { opacity: 1; transform: none; transition: none; animation: entree 700ms var(--courbe) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes entree { from { opacity: 0; transform: translateY(22px); } }
+@media (prefers-reduced-motion: reduce) { .js .ouverture .rev { animation: none; } }
+@media (max-width: 1080px), (pointer: coarse) {
+  html { scroll-snap-type: y mandatory; }
+  .tete, .carte, .nuit, .refuge, .beta { scroll-snap-align: start; }   /* le premier écran : l'en-tête et l'ouverture ensemble */
+  .carte { scroll-snap-stop: always; }
+  .pied { scroll-snap-align: end; }
+  .tete .dans { height: 60px; gap: 12px; }
+  .nav, .tete .long { display: none; } .tete .court { display: inline-flex; min-height: 40px; padding: 0 16px; }
+  .collant { display: none !important; } .pied .dans { padding-bottom: 40px; }
+  .ouverture { min-height: calc(100svh - 60px); display: flex; align-items: center; padding: 16px 0 28px; }
+  .ouverture .dans { width: min(100% - 2 * var(--gout), 760px); }
+  .section#jeu { padding: 0; }
+  #jeu > .dans { width: 100%; max-width: none; }
+  #jeu > .dans > h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cartes { display: block; margin: 0; }
+  .carte, .carte:nth-child(even) { margin: 0; }
+  .carte { height: 100svh; min-height: 520px; border-radius: 0; -webkit-mask-box-image: none; mask-border: none; padding: 74px var(--gout) 22px; align-items: center; text-align: center; }
+  .carte::after { border-radius: 0; box-shadow: inset 0 0 60px var(--rive); }
+  .num { align-self: center; }
+  .carte h3 { min-height: 0; margin: 10px 0 14px; max-width: 24ch; font-size: clamp(21px, 5.6vw, 30px); }
+  /* La boucle entière : aussi haute que l'écran le permet, sa largeur en découle ; si l'écran est trop étroit, l'inverse. */
+  .carte .tel { flex: none; margin: 0; aspect-ratio: 390 / 844; height: min(calc(100svh - 74px - 22px - 108px), calc((100vw - 2 * var(--gout)) * 844 / 390)); width: auto; max-width: 100%; border-radius: clamp(18px, 4.6vw, 30px); }
+  .carte .tel img, .carte .tel video { object-fit: contain; background: var(--nuit); }
+  .carte:hover .tel img { transform: none; }
+  .beta { min-height: 100svh; padding-top: 84px; }
+  .beta .grille { grid-template-columns: 1fr; }
+  .nuit { min-height: 100svh; display: flex; align-items: center; } .nuit .grille { grid-template-columns: 1fr; width: min(100% - 2 * var(--gout), 760px); }
+  .refuge { min-height: 100svh; padding-top: 84px; }
+}
+/* Tablette, ou téléphone couché : le texte à gauche, la boucle entière à droite. */
+@media (min-width: 700px) and (max-width: 1080px), (pointer: coarse) and (min-width: 700px), (pointer: coarse) and (orientation: landscape) {
+  .carte { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: clamp(24px, 6vw, 80px); align-content: center; justify-content: center; text-align: left; padding: 74px clamp(24px, 7vw, 96px) 24px; }
+  .num { grid-column: 1; grid-row: 1; align-self: end; justify-self: start; }
+  .carte h3 { grid-column: 1; grid-row: 2; align-self: start; margin: 12px 0 0; max-width: 16ch; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.08; }
+  .carte .tel { grid-column: 2; grid-row: 1 / span 2; height: min(calc(100svh - 74px - 24px), calc(46vw * 844 / 390)); }
+  .beta .grille { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); }
+}
+/* Écran très bas (téléphone couché) : la fiche tient dans l'écran, la boucle prend toute la hauteur libre. */
+@media (max-height: 560px) and (max-width: 1080px), (max-height: 560px) and (pointer: coarse) {
+  .carte { min-height: 0; padding-top: 66px; padding-bottom: 10px; }
+  .carte .tel { height: calc(100svh - 76px); }
+  .carte h3 { font-size: clamp(22px, 3.6vw, 34px); }
+  .ouverture { min-height: 0; padding: 20px 0 28px; }
+}
+@media (max-width: 1080px) and (prefers-reduced-motion: reduce), (pointer: coarse) and (prefers-reduced-motion: reduce) { html { scroll-snap-type: none; } }
 </style>
 </head>
 <body id="haut">
@@ -208,7 +262,7 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 <a class="marque" href="#haut" aria-label="Projet Hexagon"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 3.6c1.5 0 2.9.4 4.2 1.1l8.4 4.9a8.4 8.4 0 0 1 4.2 7.3v6.2c0 3-1.6 5.800-4.2 7.300l-8.4 4.900a8.400 8.400 0 0 1-8.400 0l-8.400-4.900a8.400 8.400 0 0 1-4.200-7.300v-6.200c0-3 1.600-5.800 4.200-7.300l8.400-4.900A8.400 8.400 0 0 1 20 3.600Z"/></svg><span>Projet Hexagon</span></a>
 <nav class="nav" aria-label="Sections"><a href="#jeu"><span data-t="navJeu">Le jeu</span></a><a href="#beta"><span data-t="navBeta">Bêta</span></a></nav>
 <button class="langue" type="button" id="langue" aria-label="Read in English">EN</button>
-<a class="btn petit" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a>
+<a class="btn petit long" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a><a class="btn petit court" href="#beta"><span data-t="navBeta">Bêta</span></a>
 </div></header>
 <main>
 <section class="ouverture" aria-labelledby="t-ouverture"><div class="dans">
