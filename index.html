@@ -1,1159 +1,363 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plan d'implantation — Clôture & Muret 8×8</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #0f1729; color: #c8d6e5; font-family: 'Inter', sans-serif; height: 100vh; display: flex; overflow: hidden; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projet Hexagon</title>
+<meta name="description" content="A territory game played on foot.">
 
-        .panel {
-            width: 350px; min-width: 350px; background: #121d33;
-            border-right: 1px solid #1e3050; display: flex; flex-direction: column;
-        }
-        .panel-header {
-            padding: 16px 20px; border-bottom: 1px solid #1e3050;
-            background: linear-gradient(180deg, #162240, #121d33);
-        }
-        .panel-header h1 { font-size: 13px; font-weight: 700; color: #e2e8f0; letter-spacing: 1px; text-transform: uppercase; }
-        .panel-header .subtitle { font-size: 11px; color: #64748b; margin-top: 4px; }
-        .project-info {
-            margin-top: 10px; padding: 8px 10px; background: #0d1526; border: 1px solid #1e3050; border-radius: 6px;
-            font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #94a3b8; line-height: 1.7;
-        }
-        .panel-body { flex: 1; overflow-y: auto; }
-        .section { padding: 14px 20px; border-bottom: 1px solid #1e3050; }
-        .section-title {
-            font-size: 9px; font-weight: 700; color: #475569; text-transform: uppercase;
-            letter-spacing: 1.5px; margin-bottom: 10px;
-        }
-        .field { margin-bottom: 6px; }
-        .field:last-child { margin-bottom: 0; }
-        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .field-label {
-            font-size: 10px; color: #94a3b8; margin-bottom: 2px; display: flex;
-            align-items: center; gap: 5px;
-        }
-        .tag {
-            font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700;
-            padding: 1px 5px; border-radius: 3px; white-space: nowrap;
-        }
-        .tag-blue { background: #1e3a5f; color: #60a5fa; }
-        .tag-red  { background: #4c1d1d; color: #fca5a5; }
-        .tag-pink { background: #3b1764; color: #d8b4fe; }
-        .tag-gold { background: #4a3800; color: #fde68a; }
-        .tag-lime { background: #1e3a1e; color: #86efac; }
-        .tag-cyan { background: #0e3a3a; color: #67e8f9; }
+<link rel="icon" href="data:,">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root { --papier: #FBF5E9; --champ: #FFFCF6; --encre: #2B2622; --doux: #6E655C; --trait: rgba(43, 38, 34, 0.14); --lavande: #7C62D9; --alerte: #8A3B1F;
+  --nuit: #171A2B; --nuit-2: #20243A; --clair: #F4EDE1; --clair-doux: #B9B4C4;
+  --sable: #F5E3B8; --vert: #D3E5C2; --lilas: #DED3F1; --corail: #FBD5BF;
+  --titre: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
+  --texte: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --large: 1240px; --gout: clamp(16px, 4vw, 40px); --courbe: cubic-bezier(0.2, 0.7, 0.2, 1); }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papier); color: var(--encre); font: 500 17px/1.55 var(--texte); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+.lu { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dans { width: min(100% - 2 * var(--gout), var(--large)); margin-inline: auto; }
+:focus-visible { outline: 2.5px solid var(--lavande); outline-offset: 3px; border-radius: 10px; }
+[hidden] { display: none !important; }
 
-        .field input {
-            width: 100%; background: #0d1526; border: 1px solid #1e3050; color: #e2e8f0;
-            padding: 6px 8px; border-radius: 5px; font-family: 'JetBrains Mono', monospace;
-            font-size: 12px; transition: all 0.3s;
-        }
-        .field input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,0.2); }
-        .field input.highlight {
-            border-color: #f59e0b !important;
-            box-shadow: 0 0 0 2px rgba(245,158,11,0.3), 0 0 12px rgba(245,158,11,0.15) !important;
-            background: #1a1800 !important;
-        }
+/* La note de maquette : hors de la page, sobre, grise. */
+.note-maquette { padding: 6px var(--gout); background: #EDEAE4; color: #55504A; font: 500 12.5px/1.6 system-ui, "Segoe UI", sans-serif; border-bottom: 1px solid #D6D1C8; }
+.provisoire { position: absolute; z-index: 2; left: 8px; top: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(237, 234, 228, 0.92); color: #55504A; font: 600 11.5px/1.5 system-ui, "Segoe UI", sans-serif; pointer-events: none; }
 
-        /* Interactive Dimensions */
-        @keyframes flashInput {
-            0% { background-color: rgba(251, 191, 36, 0.3); border-color: #fbbf24; transform: scale(1.03); }
-            100% { transform: scale(1); }
-        }
-        input.flash-highlight {
-            animation: flashInput 0.8s ease-out;
-        }
-        .clickable-dim {
-            transition: opacity 0.2s;
-        }
-        .clickable-dim:hover {
-            opacity: 0.7;
-        }
+/* L'en-tête : reste en haut, papier translucide. */
+.tete { position: sticky; top: 0; z-index: 20; background: rgba(251, 245, 233, 0.86); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color 200ms ease; }
+.tete.descendu { border-bottom-color: var(--trait); }
+.tete .dans { display: flex; align-items: center; gap: 28px; height: 68px; }
+.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; }
+.marque svg { width: 30px; height: 30px; flex: none; }
+.marque path { fill: var(--lavande); }
+.marque span { font: 600 21px/1 var(--titre); letter-spacing: 0.005em; white-space: nowrap; }
+.nav { display: flex; gap: 26px; }
+.nav a { text-decoration: none; font: 600 15px/1 var(--texte); color: var(--doux); padding: 10px 0; transition: color 150ms ease; }
+.nav a:hover { color: var(--encre); }
+.langue { height: 40px; min-width: 46px; padding: 0 12px; border: 1px solid var(--trait); border-radius: 999px; background: transparent; color: var(--encre); font: 700 13.5px/1 var(--texte); letter-spacing: 0.05em; cursor: pointer; transition: border-color 150ms ease; }
+.langue:hover { border-color: var(--encre); }
 
-        .takeoff { padding: 14px 20px; background: #0d1526; border-top: 1px solid #1e3050; }
-        .takeoff h3 { font-size: 9px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
-        .takeoff-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #1a2744; font-size: 11px; }
-        .takeoff-row:last-child { border: none; }
-        .takeoff-label { color: #94a3b8; }
-        .takeoff-value { color: #e2e8f0; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+/* Les boutons. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--encre); color: var(--papier);
+  font: 650 17px/1.2 var(--texte); text-decoration: none; text-align: center; cursor: pointer; transition: transform 180ms var(--courbe), background-color 180ms ease; }
+.btn:hover { transform: translateY(-2px); background: #000; }
+.btn:active { transform: translateY(0); }
+.btn.petit { min-height: 42px; padding: 0 18px; font-size: 15px; }
+.btn.fil { background: transparent; color: var(--encre); box-shadow: inset 0 0 0 1.5px var(--trait); }
+.btn.fil:hover { background: transparent; box-shadow: inset 0 0 0 1.5px var(--encre); }
+.btn.fil svg { width: 16px; height: 16px; }
+.btn.clair { background: var(--clair); color: var(--nuit); } .btn.clair:hover { background: #fff; }
 
-        .panel-footer { padding: 10px 20px; border-top: 1px solid #1e3050; display: flex; gap: 8px; }
-        .btn {
-            flex: 1; padding: 8px; background: #1e3050; border: 1px solid #2d4a6f;
-            color: #e2e8f0; border-radius: 5px; font-size: 10px; font-weight: 600; cursor: pointer;
-            transition: all 0.15s; text-align: center;
-        }
-        .btn:hover { background: #2d4a6f; }
+/* L'ouverture : le titre en grand, l'appel, puis la photo du jeu, entière, en 16:9. */
+.ouverture { padding: clamp(28px, 4.2vw, 60px) 0 0; text-align: center; }
+.puce { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 7px 14px; border: 1px solid var(--trait); border-radius: 999px; font: 600 13.5px/1 var(--texte); color: var(--doux); }
+.puce::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lavande); }
+.ouverture h1 { margin: 0 auto; max-width: 15ch; font: 600 clamp(42px, 6vw, 88px)/1 var(--titre); letter-spacing: -0.022em; text-wrap: balance; }
+.ouverture .ligne { margin: clamp(18px, 2.2vw, 28px) auto 0; max-width: 56ch; font: 500 clamp(17px, 1.45vw, 21px)/1.5 var(--texte); color: var(--doux); text-wrap: pretty; }
+.appels { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(22px, 2.6vw, 34px); }
+.heros { position: relative; margin: clamp(28px, 3.4vw, 48px) auto 0; aspect-ratio: 16 / 9; border-radius: clamp(16px, 2.2vw, 30px); overflow: hidden; background: var(--nuit);
+  box-shadow: 0 0 0 1px var(--trait), 0 40px 80px -48px rgba(23, 26, 43, 0.55); }
+.heros img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* Selection hint */
-        .hint {
-            padding: 8px 20px; background: #0d1526; border-top: 1px solid #1e3050;
-            font-size: 10px; color: #64748b; text-align: center; min-height: 34px;
-            transition: all 0.3s;
-        }
-        .hint.active { color: #fbbf24; background: #1a1600; }
+/* Les quatre gestes : quatre cartes aux lavis de la carte, décalées une sur deux. */
+.section { padding: clamp(72px, 10vw, 148px) 0 0; } .nuit { scroll-margin-top: 60px; }
+.section h2 { margin: 0; font: 600 clamp(30px, 4vw, 56px)/1.04 var(--titre); letter-spacing: -0.015em; text-wrap: balance; }
+.cartes { list-style: none; margin: clamp(28px, 4vw, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.6vw, 22px); align-items: start; }
+.carte { position: relative; display: flex; flex-direction: column; border-radius: 28px; padding: 24px 22px 22px; overflow: hidden; min-height: 100%; }
+.carte:nth-child(even) { margin-top: 56px; }
+.carte.sable { background: var(--sable); } .carte.vert { background: var(--vert); } .carte.lilas { background: var(--lilas); } .carte.corail { background: var(--corail); }
+.num { font: 700 13px/1 var(--texte); letter-spacing: 0.08em; opacity: 0.55; }
+.carte h3 { margin: 12px 0 22px; font: 600 clamp(20px, 1.75vw, 25px)/1.18 var(--titre); text-wrap: balance; min-height: 3.6em; }
+.tel { position: relative; margin: auto 0 0; aspect-ratio: 390 / 844; border-radius: 22px; overflow: hidden; background: var(--nuit); box-shadow: 0 0 0 1px rgba(43, 38, 34, 0.16), 0 22px 40px -28px rgba(43, 38, 34, 0.55); }
+.tel img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; transition: transform 700ms var(--courbe); }
+.carte:hover .tel img { transform: scale(1.035); }
+/* La boucle d'un geste (Julien, 4 décembre : « des mini vidéos en boucle ») : l'image fixe tout de suite, la vidéo du même nom
+   (accueil/accueil-v3-<plan>.mp4) par-dessus dès qu'elle joue ; absente ou mouvement réduit : l'image reste. */
+.tel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 300ms ease; }
+.tel.joue video { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tel video { display: none; } }
 
-        .canvas { flex: 1; position: relative; background: #0b1120; overflow: hidden; cursor: grab; }
-        .canvas:active { cursor: grabbing; }
-        .canvas svg { position: absolute; top: 0; left: 0; }
-        .zoom-info {
-            position: absolute; bottom: 12px; right: 12px; background: #121d33ee;
-            border: 1px solid #1e3050; padding: 6px 10px; border-radius: 5px;
-            font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #64748b;
-        }
-        .mobile-toggle {
-            display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.75); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2);
-            padding: 8px 16px; border-radius: 20px; font-size: 11px; font-weight: 500; letter-spacing: 0.5px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 1000; cursor: pointer;
-            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-            transition: all 0.3s ease;
-        }
-        .mobile-toggle:active { transform: translateX(-50%) scale(0.95); opacity: 0.8; }
+/* Les merveilles : la nuit du brouillard, en aplat. */
+.nuit { margin-top: clamp(72px, 10vw, 148px); padding: clamp(64px, 8vw, 120px) 0; background: var(--nuit); color: var(--clair); }
+.nuit .grille { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.nuit h2 { margin: 0; font: 600 clamp(32px, 4.4vw, 62px)/1.02 var(--titre); letter-spacing: -0.015em; text-wrap: balance; }
+.nuit .tel { margin: 0; aspect-ratio: 390 / 844; border-radius: 26px; box-shadow: 0 0 0 1px rgba(244, 237, 225, 0.16); background: var(--nuit-2); }
+.vignettes { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.2vw, 18px); } .vignettes.peu { grid-template-columns: repeat(2, 1fr); max-width: 560px; }
+.vignettes figure { position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; background: var(--nuit-2); box-shadow: 0 0 0 1px rgba(244, 237, 225, 0.16); }
+.vignettes figure:nth-child(even) { transform: translateY(28px); }
+.vignettes img { width: 100%; height: 100%; object-fit: cover; }
 
-        @media (max-width: 768px) {
-            body { flex-direction: column-reverse; }
-            .panel { 
-                width: 100%; min-width: 100%; height: 50vh; border-right: none; border-top: 2px solid #1e3050; border-bottom: none; 
-                transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; flex: 0 0 50vh;
-            }
-            .panel.collapsed { 
-                height: 0 !important; min-height: 0 !important; max-height: 0 !important; 
-                flex: 0 0 0 !important; padding: 0 !important; margin: 0 !important; 
-                border-top: none !important; opacity: 0 !important; pointer-events: none !important;
-            }
-            .canvas { width: 100%; flex: 1; min-height: 50vh; }
-            .zoom-info { top: 12px; bottom: auto; right: 12px; background: rgba(18, 29, 51, 0.9); }
-            .mobile-toggle { display: block; }
-        }
+/* La bêta : le titre à gauche, la fiche à droite. */
+.beta .grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: clamp(28px, 6vw, 96px); align-items: center; }
+.beta .petit-texte { margin: 18px 0 0; color: var(--doux); font-size: 16px; }
+.fiche { padding: clamp(22px, 2.6vw, 34px); border-radius: 28px; background: var(--champ); box-shadow: 0 0 0 1px var(--trait), 0 30px 60px -44px rgba(43, 38, 34, 0.4); scroll-margin-top: 96px; }
+.lbl { display: block; margin: 0 2px 8px; font: 650 15px/1.3 var(--texte); }
+.fiche input[type="email"] { width: 100%; height: 54px; padding: 0 16px; border: 1.5px solid var(--trait); border-radius: 14px; background: #fff; color: var(--encre); font: 500 17px/1 var(--texte); outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.fiche input[type="email"]:focus { border-color: var(--lavande); box-shadow: 0 0 0 4px rgba(124, 98, 217, 0.16); }
+.fiche input.invalide { border-color: var(--alerte); }
+.coche { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 6px; font: 600 16px/1.4 var(--texte); cursor: pointer; }
+.coche input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--encre); cursor: pointer; }
+.erreur { margin: 6px 2px 0; color: var(--alerte); font: 700 14px/1.3 var(--texte); } .erreur:empty { display: none; }
+.legal { margin: 14px 2px 18px; color: var(--doux); font: 500 14px/1.5 var(--texte); }
+.legal a { color: var(--encre); text-underline-offset: 3px; }
+.fiche .btn { width: 100%; }
+.fiche .note { margin: 12px 2px 0; color: var(--doux); font: 500 13.5px/1.4 var(--texte); }
+.merci p { margin: 0; font: 600 22px/1.35 var(--titre); }
 
-        @media print {
-            @page { size: landscape; margin: 10mm; }
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            .panel, .zoom-info, .hint { display: none !important; }
-            html, body { height: 100%; }
-            body { display: block; overflow: visible; background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
-            .canvas { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; background: #ffffff !important; margin: 0 !important; padding: 0 !important; display: block !important; }
-            svg { width: 100% !important; height: 100% !important; }
-            
-            /* Professional Architectural Print Overrides (Color-Accurate Ink Saver CAD mode) */
-            rect, circle, path, line, text { filter: none !important; } /* Disable UI glows for crisp print */
-            
-            /* Dimensions (Keep Colors, Max Opacity for Print) */
-            .clickable-dim line { opacity: 1 !important; stroke-width: 2 !important; }
-            .clickable-dim text { font-weight: 800 !important; font-size: 11px !important; opacity: 1 !important; }
-            .clickable-dim rect { fill: #ffffff !important; opacity: 1 !important; stroke-width: 1 !important; }
-            
-            /* Grid Patterns (Visible Engineering Graph Paper on White) */
-            pattern#microGrid path { stroke: #cbd5e1 !important; stroke-width: 0.5 !important; opacity: 1 !important; } /* 1" : slate-300 */
-            pattern#smallGrid path { stroke: #94a3b8 !important; stroke-width: 1.5 !important; opacity: 1 !important; } /* 12" : slate-400 */
-            pattern#grid path      { stroke: #475569 !important; stroke-width: 2.5 !important; opacity: 1 !important; } /* 60" : slate-600 */
-            
-            /* Grid Bubbles */
-            circle { fill: #ffffff !important; stroke: #0f172a !important; stroke-width: 2.5 !important; opacity: 1 !important; }
-            circle + text { fill: #0f172a !important; font-weight: 800 !important; font-size: 11px !important; opacity: 1 !important; }
-            
-            /* High Contrast Architecture Colors for White Paper (Mapping Light -> Dark equivalents) */
-            [stroke="#bfdbfe"] { stroke: #1d4ed8 !important; } [fill="#bfdbfe"] { fill: #1d4ed8 !important; } /* Blue (Parking) */
-            [stroke="#60a5fa"] { stroke: #1d4ed8 !important; } [fill="#60a5fa"] { fill: #1d4ed8 !important; } /* Blue (PaveH) */
-            [stroke="#fca5a5"] { stroke: #b91c1c !important; } [fill="#fca5a5"] { fill: #b91c1c !important; } /* Red (Garage) */
-            [stroke="#67e8f9"] { stroke: #0e7490 !important; } [fill="#67e8f9"] { fill: #0e7490 !important; } /* Cyan (Chemin) */
-            [stroke="#d8b4fe"] { stroke: #7e22ce !important; } [fill="#d8b4fe"] { fill: #7e22ce !important; } /* Purple */
-            [stroke="#fde68a"] { stroke: #d97706 !important; } [fill="#fde68a"] { fill: #d97706 !important; } /* Amber */
-            [stroke="#22c55e"] { stroke: #15803d !important; } [fill="#22c55e"] { fill: #15803d !important; } /* Green (Platebandes) */
-            [stroke="#cbd5e1"] { stroke: #475569 !important; } [fill="#cbd5e1"] { fill: #475569 !important; } /* Slate 300 -> 600 */
-            [stroke="#94a3b8"] { stroke: #334155 !important; } [fill="#94a3b8"] { fill: #334155 !important; } /* Slate 400 -> 700 */
-            [stroke="#f59e0b"] { stroke: #d97706 !important; } [fill="#fbbf24"] { fill: #d97706 !important; } /* Muret Amber -> Dark Amber */
-            
-            /* Axis / Structural Lines */
-            line[stroke-dasharray="20,6,4,6"] { stroke: #0f172a !important; opacity: 0.5 !important; stroke-width: 2 !important; }
-            
-            /* Witness Lines (ext) */
-            line[stroke="#475569"] { stroke: #334155 !important; opacity: 1 !important; stroke-width: 1.5 !important; }
-            
-            /* Structural Texts (Force Black for AAA contrast) */
-            text[fill="#475569"], text[fill="#64748b"], text[fill="#94a3b8"], text[fill="#f87171"] { fill: #0f172a !important; font-weight: 800 !important; opacity: 1 !important; }
-            
-            /* Zones */
-            rect[data-zone="parking"] { fill: #f8fafc !important; stroke: #64748b !important; stroke-width: 2 !important; stroke-dasharray: none !important; opacity: 1 !important; }
-            rect[data-zone="garage"] { fill: #ffffff !important; stroke: #dc2626 !important; stroke-width: 3 !important; opacity: 1 !important; }
-            rect[data-zone="deport"] { fill: #ffffff !important; stroke: #94a3b8 !important; stroke-width: 2 !important; opacity: 1 !important; }
-            rect[data-zone="maison"] { stroke-width: 3 !important; stroke: #0f172a !important; opacity: 1 !important; }
-            
-            pattern#hatch line { stroke: #64748b !important; stroke-width: 1.5 !important; }
-            pattern#hatchGreen line { stroke: #22c55e !important; stroke-width: 1.5 !important; }
+/* Le pied. */
+.pied { margin-top: clamp(72px, 10vw, 140px); border-top: 1px solid var(--trait); }
+.pied .dans { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 28px 0 40px; font: 600 15px/1.4 var(--texte); }
+.pied a:not(.marque) { color: var(--doux); text-decoration: none; padding: 8px 0; } .pied a:not(.marque):hover { color: var(--encre); }
+.pied .societe { color: var(--doux); font-weight: 500; }
 
-            /* Title block & Scale */
-            rect[height="4"][fill="#334155"] { fill: #0f172a !important; opacity: 1 !important; }
-            rect[height="4"][fill="#94a3b8"] { fill: #ffffff !important; stroke: #0f172a !important; stroke-width: 1.5 !important; opacity: 1 !important; }
-        }
-    </style>
+/* Téléphone : l'appel reste collé en bas (caché quand la fiche est à l'écran). */
+.collant { display: none; }
+
+/* L'entrée à l'écran : un léger glissé, une seule fois. Sans script ou en mouvement réduit : tout est là d'emblée. */
+.js .rev { opacity: 0; transform: translateY(22px); transition: opacity 700ms var(--courbe), transform 700ms var(--courbe); transition-delay: calc(var(--i, 0) * 70ms); }
+.js .rev.vu { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .js .rev { opacity: 1; transform: none; transition: none; } .btn, .tel img { transition: none; } .carte:hover .tel img, .btn:hover { transform: none; } }
+
+@media (max-width: 1080px) {
+  .cartes { grid-template-columns: repeat(2, 1fr); } .carte h3 { min-height: 0; }
+  .nuit .grille { grid-template-columns: 1fr; } .vignettes { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  body { font-size: 16.5px; }
+  .nav, .tete .btn { display: none; }
+  .tete .dans { height: 60px; gap: 12px; }
+  .appels .btn { width: 100%; } .appels .fil { display: none; }
+  .ouverture { text-align: left; } .ouverture h1 { margin: 0; } .ouverture .ligne { margin-left: 0; }
+  .cartes { grid-template-columns: 1fr; } .carte:nth-child(even) { margin-top: 0; }
+  .carte { padding: 22px 20px 22px; } .carte h3 { margin-bottom: 18px; font-size: 23px; } .tel { margin-inline: 14%; }
+  .nuit .grille { grid-template-columns: 1fr; } .nuit .tel { width: min(76%, 320px); margin-inline: auto; }
+  .vignettes figure:nth-child(even) { transform: none; }
+  .beta .grille { grid-template-columns: 1fr; }
+  .pied .dans { padding-bottom: 104px; } .pied .marque { flex-basis: 100%; }
+  .collant { display: block; position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(251, 245, 233, 0.92);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--trait); transition: transform 250ms var(--courbe); }
+  .collant .btn { width: 100%; }
+  .collant.cache { transform: translateY(110%); }
+}
+/* ===== V5 · l'aquarelle : le même squelette, habillé comme la carte du jeu ===== */
+body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'g'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'3'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.42%20%200%200%200%200%200.36%20%200%200%200%200%200.3%20%200%200%200%200.09%200'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'220'%20height%3D'220'%20filter%3D'url(%23g)'%2F%3E%3C%2Fsvg%3E"); }
+.tete { background: rgba(251, 245, 233, 0.82); }
+/* Trois lavis très pâles derrière le titre : les couleurs des cases, posées à l'eau. */
+.ouverture { position: relative; }
+.ouverture::before { content: ''; position: absolute; z-index: 0; left: 0; right: 0; top: -68px; height: min(78vw, 760px); pointer-events: none;
+  background: radial-gradient(46% 44% at 50% 24%, rgba(222, 211, 241, 0.75), transparent 72%), radial-gradient(34% 36% at 86% 34%, rgba(251, 213, 191, 0.6), transparent 72%), radial-gradient(34% 38% at 12% 40%, rgba(211, 229, 194, 0.6), transparent 72%), radial-gradient(30% 30% at 70% 4%, rgba(245, 227, 184, 0.6), transparent 72%); }
+.ouverture .dans { position: relative; z-index: 1; }
+.ouverture h1 { font-weight: 600; }
+.puce { background: rgba(255, 252, 246, 0.7); }
+/* La photo du jeu : son bord est celui d'un lavis, pas d'un écran. */
+.heros { border-radius: 30px; box-shadow: none; -webkit-mask-box-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 44px stretch; mask-border: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 44px stretch; }
+/* Les fiches : un lavis par geste, le pigment au bord, le grain du papier dessous. */
+.carte { -webkit-mask-box-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 40px stretch; mask-border: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 40px stretch; isolation: isolate; padding: 30px 26px 28px; }
+.carte::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'360'%20height%3D'360'%3E%3Cfilter%20id%3D'p'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.012%200.02'%20numOctaves%3D'3'%20seed%3D'5'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.17%20%200%200%200%200%200.15%20%200%200%200%200%200.13%20%200%200%200%200.5%20-0.17'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'360'%20height%3D'360'%20filter%3D'url(%23p)'%2F%3E%3C%2Fsvg%3E"); mix-blend-mode: multiply; opacity: 0.55; }
+.carte::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; box-shadow: inset 0 0 0 3px var(--rive), inset 0 0 34px var(--rive); border-radius: 44px; }
+.carte.sable { --rive: rgba(196, 150, 60, 0.22); background: #F7E6BC; } .carte.vert { --rive: rgba(96, 148, 82, 0.22); background: #D6E8C6; }
+.carte.lilas { --rive: rgba(124, 98, 217, 0.2); background: #E1D7F3; } .carte.corail { --rive: rgba(214, 120, 84, 0.22); background: #FCD8C3; }
+.num { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-width: 38px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255, 252, 246, 0.6); opacity: 1; color: var(--doux); }
+.tel { border-radius: 24px; box-shadow: 0 0 0 1px rgba(43, 38, 34, 0.14), 0 24px 44px -30px rgba(43, 38, 34, 0.6); }
+/* La nuit du brouillard : ses étoiles, et un bord qui ondule contre le papier. */
+.nuit { position: relative; padding: clamp(84px, 10vw, 150px) 0;
+  background-color: var(--nuit);
+  background-image: radial-gradient(1.4px 1.4px at 8% 22%, rgba(244, 237, 225, 0.8) 50%, transparent 52%), radial-gradient(1px 1px at 19% 68%, rgba(244, 237, 225, 0.6) 50%, transparent 52%), radial-gradient(1.6px 1.6px at 31% 14%, rgba(244, 237, 225, 0.7) 50%, transparent 52%), radial-gradient(1px 1px at 44% 82%, rgba(244, 237, 225, 0.55) 50%, transparent 52%), radial-gradient(1.2px 1.2px at 57% 30%, rgba(244, 237, 225, 0.7) 50%, transparent 52%), radial-gradient(1px 1px at 66% 74%, rgba(244, 237, 225, 0.5) 50%, transparent 52%), radial-gradient(1.6px 1.6px at 78% 18%, rgba(244, 237, 225, 0.75) 50%, transparent 52%), radial-gradient(1px 1px at 88% 60%, rgba(244, 237, 225, 0.6) 50%, transparent 52%), radial-gradient(1.2px 1.2px at 95% 36%, rgba(244, 237, 225, 0.65) 50%, transparent 52%); }
+.nuit::before, .nuit::after { content: ''; position: absolute; left: 0; right: 0; height: clamp(18px, 3vw, 40px); background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'1200'%20height%3D'40'%20viewBox%3D'0%200%201200%2040'%20preserveAspectRatio%3D'none'%3E%3Cpath%20fill%3D'%23FBF5E9'%20d%3D'M0%200h1200v14c-60%2010-120%2018-200%2012s-130-16-210-10-120%2020-200%2018-140-22-230-18-150%2022-220%2016S60%2012%200%2020Z'%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat; pointer-events: none; }
+.nuit::before { top: -1px; } .nuit::after { bottom: -1px; transform: scale(-1, -1); }
+.vignettes figure { border-radius: 26px; box-shadow: none; -webkit-mask-box-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 34px stretch; mask-border: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 34px stretch; }
+/* La demande : une feuille de papier, ses champs à l'encre claire. */
+.beta { position: relative; }
+.beta::before { content: ''; position: absolute; z-index: 0; inset: 12% 0 -6% 0; pointer-events: none; background: radial-gradient(40% 46% at 80% 50%, rgba(222, 211, 241, 0.55), transparent 72%), radial-gradient(36% 40% at 16% 60%, rgba(245, 227, 184, 0.5), transparent 72%); }
+.beta .grille { position: relative; z-index: 1; align-items: start; }
+.beta .sous { margin: 18px 0 0; max-width: 44ch; color: var(--doux); font-size: clamp(17px, 1.3vw, 19px); }
+.etapes { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; counter-reset: e; }
+.etapes li { counter-increment: e; display: flex; align-items: baseline; gap: 14px; font: 600 17px/1.4 var(--texte); }
+.etapes li::before { content: counter(e); flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--lilas); font: 700 14px/1 var(--texte); transform: translateY(2px); }
+.etapes li:nth-child(2)::before { background: var(--sable); } .etapes li:nth-child(3)::before { background: var(--vert); }
+.fiche { border-radius: 30px; background: var(--champ) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'g'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'3'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.42%20%200%200%200%200%200.36%20%200%200%200%200%200.3%20%200%200%200%200.09%200'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'220'%20height%3D'220'%20filter%3D'url(%23g)'%2F%3E%3C%2Fsvg%3E"); }
+.fiche form > label, .fiche form > fieldset { display: block; margin-top: 18px; } .fiche form > label:first-child { margin-top: 0; } .fiche form > label.coche { display: flex; }
+.aide { display: block; margin: 6px 2px 0; color: var(--doux); font: 500 13.5px/1.45 var(--texte); }
+.fiche input[type="text"], .fiche textarea { width: 100%; padding: 14px 16px; border: 1.5px solid var(--trait); border-radius: 14px; background: #fff; color: var(--encre); font: 500 17px/1.45 var(--texte); outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.fiche input[type="text"] { height: 54px; padding: 0 16px; }
+.fiche textarea { min-height: 124px; resize: vertical; }
+.fiche input[type="text"]:focus, .fiche textarea:focus { border-color: var(--lavande); box-shadow: 0 0 0 4px rgba(124, 98, 217, 0.16); }
+.fiche fieldset { border: 0; padding: 0; min-width: 0; } .fiche legend { padding: 0; }
+.choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choix label { position: relative; margin: 0; display: flex; align-items: center; justify-content: center; height: 54px; border: 1.5px solid var(--trait); border-radius: 14px; background: #fff; font: 650 16.5px/1 var(--texte); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; }
+.choix input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.choix label:has(input:checked) { border-color: var(--encre); background: var(--lilas); }
+.choix label:has(input:focus-visible) { outline: 2.5px solid var(--lavande); outline-offset: 3px; }
+.compte { float: right; margin: 6px 2px 0; color: var(--doux); font: 500 13px/1.4 var(--texte); font-variant-numeric: tabular-nums; }
+.refuge .heros { margin-top: clamp(24px, 3.4vw, 48px); }
+.pied .credit { flex-basis: 100%; color: var(--doux); font: 500 13px/1.5 var(--texte); }
+@media (max-width: 760px) { .carte { padding: 26px 22px 24px; } .ouverture::before { height: 620px; } }
+</style>
 </head>
-<body>
-
-    <!-- Mobile Button -->
-    <button class="mobile-toggle" onclick="document.querySelector('.panel').classList.toggle('collapsed'); this.innerHTML = this.innerHTML.includes('Réglages') ? '⬇️ Masquer' : '⚙️ Réglages'; setTimeout(() => draw(), 400);">⚙️ Réglages</button>
-
-    <div class="panel collapsed">
-        <div class="panel-header">
-            <h1>🏗️ Plan d'implantation</h1>
-            <div class="subtitle">Clôture cèdre · Muret 8×8 bois traité</div>
-            <div class="project-info">
-                Date : <span id="dateToday"></span><br>
-                Échelle : 1 unité = 1 pouce<br>
-                Statut : <span style="color:#34d399">● Prêt pour construction</span>
-            </div>
-        </div>
-
-        <div class="panel-body">
-            <div class="section">
-                <div class="section-title">① Colonnes (Largeurs)</div>
-                <div class="field">
-                    <div class="field-label"><span class="tag tag-blue">C–E</span> Largeur pavé existant</div>
-                    <input type="number" id="val_AB" value="254" data-input="AB" oninput="draw()">
-                </div>
-                <div class="field">
-                    <div class="field-label"><span class="tag tag-red">E–F</span> Débordement garage</div>
-                    <input type="number" step="0.5" id="val_BC" value="35.5" data-input="BC" oninput="draw()">
-                </div>
-                <div class="field">
-                    <div class="field-label"><span class="tag tag-pink">E–G</span> Fin pavé → coin déportation</div>
-                    <input type="number" id="val_BD" value="51" data-input="BD" oninput="draw()">
-                </div>
-                <div class="field">
-                    <div class="field-label"><span class="tag tag-gold">G–H</span> Coin déportation → mitoyenne</div>
-                    <input type="number" id="val_DE" value="63" data-input="DE" oninput="draw()">
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">② Rangées (Profondeurs)</div>
-                <div class="field">
-                    <div class="field-label"><span class="tag tag-lime">3–7</span> Y total (Clôture→Maison)</div>
-                    <input type="number" id="val_Yt" value="295" data-input="Yt" oninput="draw()">
-                </div>
-                <div class="field">
-                    <div class="field-label"><span class="tag tag-lime">5–7</span> Y recul (Déportation)</div>
-                    <input type="number" id="val_Yr" value="84" data-input="Yr" oninput="draw()">
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">③ Aménagements</div>
-                <div class="field-row">
-                    <div class="field">
-                        <div class="field-label"><span class="tag tag-cyan">3–4</span> Platebande Garage</div>
-                        <input type="number" id="val_pbG" value="44" data-input="pbG" oninput="draw()">
-                    </div>
-                    <div class="field">
-                        <div class="field-label"><span class="tag tag-cyan">D–E</span> Chemin porte</div>
-                        <input type="number" id="val_ch" value="39" data-input="ch" oninput="draw()">
-                    </div>
-                </div>
-                <div class="field">
-                    <div class="field-label"><span class="tag tag-cyan">6–7</span> Platebande Maison</div>
-                    <input type="number" id="val_pbM" value="44" data-input="pbM" oninput="draw()">
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">④ Structures</div>
-                <div class="field-row">
-                    <div class="field">
-                        <div class="field-label"><span class="tag tag-red">2–3</span> Profondeur garage</div>
-                        <input type="number" id="val_garageD" value="220" data-input="garD" oninput="draw()">
-                    </div>
-                    <div class="field">
-                        <div class="field-label"><span class="tag tag-red">B–F</span> Largeur garage</div>
-                        <input type="number" id="val_garageW" value="289.5" data-input="garW" oninput="draw()">
-                    </div>
-                    <div class="field">
-                        <div class="field-label"><span class="tag tag-gray" style="background:#475569; border-color:#475569; color:#f8fafc">C–B</span> Décalage garage</div>
-                        <input type="number" id="val_offsetG" value="0" oninput="onOffsetGChange()">
-                    </div>
-                </div>
-                <div class="field-row" style="margin-top:8px">
-                    <div class="field">
-                        <div class="field-label"><span class="tag tag-blue" style="background:#1e3a8a; border-color:#1e3a8a; color:#bfdbfe">1–2</span> Prof. stationnement</div>
-                        <input type="number" id="val_parkingD" value="120" data-input="parkD" oninput="draw()">
-                    </div>
-                    <div class="field">
-                        <div class="field-label"><span class="tag tag-blue" style="background:#1e3a8a; border-color:#1e3a8a; color:#bfdbfe">A–H</span> Larg. stationnement</div>
-                        <input type="number" id="val_parkingW" value="437" data-input="parkW" oninput="draw()">
-                    </div>
-                    <div class="field">
-                        <div class="field-label"><span class="tag tag-gray" style="background:#475569; border-color:#475569; color:#f8fafc">C–A</span> Décalage parking</div>
-                        <input type="number" id="val_offsetH" value="-69" oninput="onOffsetHChange()">
-                    </div>
-                </div>
-                <div class="field" style="margin-top:8px">
-                    <div class="field-label"><span class="tag tag-gold" style="background:#334155; border-color:#334155; color:#cbd5e1">G–I</span> Largeur déportation</div>
-                    <input type="number" id="val_deportW" value="128" data-input="depW" oninput="draw()">
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">⚙️ Options & Affichage</div>
-                <div class="field-row">
-                    <label style="color:#94a3b8; font-size:10px; display:flex; align-items:center; gap:5px; cursor:pointer;">
-                        <input type="checkbox" id="chk_grid" onchange="draw()">
-                        Quadrillage (Grille = 1 pi)
-                    </label>
-                    <label style="color:#94a3b8; font-size:10px; display:flex; align-items:center; gap:5px; cursor:pointer;">
-                        <input type="checkbox" id="chk_snapHGA" onchange="draw()">
-                        Alignement gauche strict (A=G=H)
-                    </label>
-                </div>
-            </div>
-        </div>
-
-        <div class="hint" id="hint">Clique sur une zone du plan pour voir ses mesures liées</div>
-        <div class="takeoff" id="takeoff"></div>
-
-        <div class="panel-footer" style="border-top: none; padding-top: 0;">
-            <button class="btn" id="btnSave" onclick="manualSave()" style="background:#047857; border-color:#065f46;">💾 Sauvegarder (Cache)</button>
-            <button class="btn" onclick="preparePrint()">⎙ Imprimer</button>
-        </div>
-        <div class="panel-footer" style="border-top: none; padding-top: 0; padding-bottom: 20px;">
-            <button class="btn" onclick="exportJSON()" style="background:#1e3a8a; border-color:#1e3a8a;">⬇️ Exporter JSON</button>
-            <button class="btn" onclick="importJSON()" style="background:#1e3a8a; border-color:#1e3a8a;">⬆️ Importer JSON</button>
-        </div>
-    </div>
-
-    <div class="canvas" id="canvasContainer">
-        <svg id="mainSvg" xmlns="http://www.w3.org/2000/svg"></svg>
-        <div class="zoom-info" id="zoomInfo">100%</div>
-    </div>
-
-    <script>
-    document.getElementById('dateToday').textContent = new Date().toLocaleDateString('fr-CA');
-
-    // ── Local Storage (Auto-save) ──
-    const STORAGE_KEY = 'blueprintFenceConfig_v1';
-    function saveConfig() {
-        const data = {};
-        document.querySelectorAll('.field input[type="number"], .field-row input[type="checkbox"]').forEach(i => {
-            data[i.id] = i.type === 'checkbox' ? i.checked : i.value;
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
-    function manualSave() {
-        saveConfig();
-        const btn = document.getElementById('btnSave');
-        btn.textContent = '✅ Sauvegardé !';
-        btn.style.background = '#059669';
-        setTimeout(() => { btn.textContent = '💾 Sauvegarder'; btn.style.background = '#047857'; }, 2000);
-    }
-    function loadConfig() {
-        try {
-            const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-            if (data) document.querySelectorAll('.field input[type="number"], .field-row input[type="checkbox"]').forEach(i => {
-                if (data[i.id] !== undefined) {
-                    if (i.type === 'checkbox') i.checked = data[i.id];
-                    else i.value = data[i.id];
-                }
-            });
-        } catch (e) {}
-    }
-    function resetDefaults() {
-        if(confirm("Réinitialiser toutes les dimensions aux valeurs par défaut de l'architecte ?")) {
-            localStorage.removeItem(STORAGE_KEY);
-            location.reload();
-        }
-    }
-
-    // ── Export / Import JSON ──
-    function exportJSON() {
-        const data = {};
-        document.querySelectorAll('.panel input').forEach(i => {
-            if(i.type === 'checkbox') data[i.id] = i.checked;
-            else data[i.id] = isNaN(parseFloat(i.value)) ? i.value : parseFloat(i.value);
-        });
-        const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `blueprint-mesures-${new Date().toISOString().split('T')[0]}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-    }
-
-    function importJSON() {
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = '.json';
-        input.onchange = e => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                try {
-                    const data = JSON.parse(ev.target.result);
-                    document.querySelectorAll('.panel input').forEach(i => {
-                        if (data[i.id] !== undefined) {
-                            if (i.type === 'checkbox') i.checked = data[i.id];
-                            else i.value = data[i.id];
-                        }
-                    });
-                    saveConfig();
-                    draw();
-                    resetZoom();
-                    const btn = document.getElementById('btnSave');
-                    const oldText = btn.textContent;
-                    btn.textContent = "✅ JSON Importé !";
-                    btn.style.background = "#059669";
-                    setTimeout(() => { btn.textContent = oldText; btn.style.background = "#047857"; }, 2500);
-                } catch (err) {
-                    alert("Erreur lors de la lecture du fichier JSON : " + err);
-                }
-            };
-            reader.readAsText(file);
-        };
-        input.click();
-    }
-
-    // ── Zone → related inputs mapping (chess-grid) ──
-    const ZONE_MAP = {
-        parking:   { inputs: ['parkW','parkD'], cols: ['A'], rows: ['1','2'], label: 'Stationnement', color: '#94a3b8' },
-        garage:    { inputs: ['garW','garD','AB','BC'], cols: ['B','E','F'], rows: ['2','3'], label: 'Garage', color: '#f87171' },
-        pbGarage:  { inputs: ['pbG','ch'], cols: ['C','D'], rows: ['3','4'], label: 'Platebande Garage', color: '#22c55e' },
-        pave:      { inputs: ['AB','Yt','pbG','pbM','ch'], cols: ['C','E'], rows: ['4','6'], label: 'Pavé Existant', color: '#60a5fa' },
-        pbMaison:  { inputs: ['pbM'], cols: ['C','E'], rows: ['6','7'], label: 'Platebande Maison', color: '#22c55e' },
-        gapBD:     { inputs: ['BD'], cols: ['E','G'], rows: [], label: 'Gap Pavé → Déportation (E–G)', color: '#d8b4fe' },
-        maison:    { inputs: ['Yt','BD'], cols: ['E','G'], rows: ['7'], label: 'Maison', color: '#94a3b8' },
-        deport:    { inputs: ['Yr','DE','depW','BD'], cols: ['G','H'], rows: ['5','7'], label: 'Déportation', color: '#e2e8f0' },
-        muret:     { inputs: ['BC','DE','Yr'], cols: ['F','H'], rows: ['3','5'], label: 'Muret', color: '#f59e0b' },
-    };
-
-    let selectedZone = null;
-
-    // ── Dimension → grid lines mapping ──
-    const DIM_GRID = {
-        'val_AB':       { cols: ['C','E'], rows: [] },
-        'val_BC':       { cols: ['E','F'], rows: [] },
-        'val_BD':       { cols: ['E','G'], rows: [] },
-        'val_DE':       { cols: ['G','H'], rows: [] },
-        'val_ch':       { cols: ['D','E'], rows: [] },
-        'val_garageW':  { cols: ['B','F'], rows: [] },
-        'val_offsetG':  { cols: ['B','C'], rows: [] },
-        'val_parkingW': { cols: ['A','H'], rows: [] },
-        'val_offsetH':  { cols: ['A','C'], rows: [] },
-        'val_deportW':  { cols: ['G','I'], rows: [] },
-        'val_Yt':       { cols: [], rows: ['3','7'] },
-        'val_Yr':       { cols: [], rows: ['5','7'] },
-        'val_parkingD': { cols: [], rows: ['1','2'] },
-        'val_garageD':  { cols: [], rows: ['2','3'] },
-        'val_pbG':      { cols: [], rows: ['3','4'] },
-        'val_paveH':    { cols: [], rows: ['4','6'] },
-        'val_pbM':      { cols: [], rows: ['6','7'] },
-    };
-    let highlightedCols = [];
-    let highlightedRows = [];
-    let activeDimId = null;
-    let pendingGridClick = null;
-
-    // ── Zoom & Pan ──
-    let viewBox = { x: 0, y: 0, w: 600, h: 600 };
-    let isPanning = false, panStart = { x: 0, y: 0 }, zoomLevel = 1;
-
-    const canvasEl = document.getElementById('canvasContainer');
-    const svgEl = document.getElementById('mainSvg');
-
-    canvasEl.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const r = canvasEl.getBoundingClientRect();
-        const mx = (e.clientX - r.left) / r.width;
-        const my = (e.clientY - r.top) / r.height;
-        const f = e.deltaY > 0 ? 1.12 : 0.88;
-        const nw = viewBox.w * f, nh = viewBox.h * f;
-        viewBox.x += (viewBox.w - nw) * mx;
-        viewBox.y += (viewBox.h - nh) * my;
-        viewBox.w = nw; viewBox.h = nh;
-        zoomLevel /= f;
-        applyViewBox();
-    }, { passive: false });
-
-    canvasEl.addEventListener('mousedown', (e) => { isPanning = true; panStart = { x: e.clientX, y: e.clientY }; });
-    canvasEl.addEventListener('mousemove', (e) => {
-        if (!isPanning) return;
-        const r = canvasEl.getBoundingClientRect();
-        viewBox.x -= (e.clientX - panStart.x) / r.width * viewBox.w;
-        viewBox.y -= (e.clientY - panStart.y) / r.height * viewBox.h;
-        panStart = { x: e.clientX, y: e.clientY };
-        applyViewBox();
-    });
-    canvasEl.addEventListener('mouseup', () => isPanning = false);
-    canvasEl.addEventListener('mouseleave', () => isPanning = false);
-
-    // ── Touch Events (Mobile Panning & Pinch-to-Zoom) ──
-    let initialPinchDist = null;
-    let initialZoomLevel = 1;
-    let initialViewBox = null;
-
-    canvasEl.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-            isPanning = true;
-            panStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        } else if (e.touches.length === 2) {
-            isPanning = false;
-            let dx = e.touches[0].clientX - e.touches[1].clientX;
-            let dy = e.touches[0].clientY - e.touches[1].clientY;
-            initialPinchDist = Math.sqrt(dx*dx + dy*dy);
-            initialViewBox = { ...viewBox };
-            initialZoomLevel = zoomLevel;
-        }
-    }, {passive: false});
-
-    canvasEl.addEventListener('touchmove', (e) => {
-        e.preventDefault(); // Prevents native page scrolling while interacting with canvas
-        if (e.touches.length === 1 && isPanning) {
-            const r = canvasEl.getBoundingClientRect();
-            viewBox.x -= (e.touches[0].clientX - panStart.x) / r.width * viewBox.w;
-            viewBox.y -= (e.touches[0].clientY - panStart.y) / r.height * viewBox.h;
-            panStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-            applyViewBox();
-        } else if (e.touches.length === 2 && initialPinchDist) {
-            let dx = e.touches[0].clientX - e.touches[1].clientX;
-            let dy = e.touches[0].clientY - e.touches[1].clientY;
-            let currentDist = Math.sqrt(dx*dx + dy*dy);
-            let factor = initialPinchDist / currentDist;
-            
-            const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-            const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-            const r = canvasEl.getBoundingClientRect();
-            const mx = (cx - r.left) / r.width;
-            const my = (cy - r.top) / r.height;
-            
-            const nw = initialViewBox.w * factor;
-            const nh = initialViewBox.h * factor;
-            
-            viewBox.x = initialViewBox.x + (initialViewBox.w - nw) * mx;
-            viewBox.y = initialViewBox.y + (initialViewBox.h - nh) * my;
-            viewBox.w = nw;
-            viewBox.h = nh;
-            zoomLevel = initialZoomLevel / factor;
-            applyViewBox();
-        }
-    }, {passive: false});
-
-    canvasEl.addEventListener('touchend', () => { isPanning = false; initialPinchDist = null; });
-    canvasEl.addEventListener('touchcancel', () => { isPanning = false; initialPinchDist = null; });
-
-    function applyViewBox() {
-        svgEl.setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
-        document.getElementById('zoomInfo').textContent = Math.round(zoomLevel * 100) + '%';
-    }
-    function resetZoom() {
-        const AB = +document.getElementById('val_AB').value || 254;
-        const BC = +document.getElementById('val_BC').value || 35.5;
-        const BD = +document.getElementById('val_BD').value || 51;
-        const DE = +document.getElementById('val_DE').value || 63;
-        const Yt = +document.getElementById('val_Yt').value || 295;
-        const garD = +document.getElementById('val_garageD').value || 100;
-        const garW = +document.getElementById('val_garageW').value || (AB + BC);
-        const parkD = +document.getElementById('val_parkingD').value || 0;
-        const parkW = +document.getElementById('val_parkingW').value || 0;
-        const depW = +document.getElementById('val_deportW').value || 200;
-        
-        const C = AB + BC;
-        const D = AB + BD;
-        const E = AB + BD + DE;
-        const F = D + depW;
-        
-        const snapHGA = document.getElementById('chk_snapHGA').checked;
-        const G = snapHGA ? 0 : C - garW;
-        const H = snapHGA ? 0 : E - parkW;
-
-        // Limites horizontales incluant les bulles de grille et labels
-        const minX = Math.min(0, G, H) - 80;
-        const maxX = Math.max(E, F) + 80;
-
-        // Limites verticales incluant les bulles de grille hautes et la légende d'échelle basse
-        const viewTop = -garD - parkD - 70;
-        const viewBottom = Yt + 150; 
-        
-        viewBox = { x: minX, y: viewTop, w: maxX - minX, h: viewBottom - viewTop };
-        zoomLevel = 1; applyViewBox();
-    }
-
-    function preparePrint() {
-        clearSelection();
-        resetZoom();
-        setTimeout(() => { window.print(); }, 200);
-    }
-
-    // ── Selection logic ──
-    svgEl.addEventListener('click', (e) => {
-        const zone = e.target.closest('[data-zone]');
-        if (zone) {
-            e.stopPropagation();
-            if (selectedZone === zone.dataset.zone) {
-                clearSelection();
-            } else {
-                selectZone(zone.dataset.zone);
-            }
-        }
-    });
-    canvasEl.addEventListener('dblclick', () => clearSelection());
-
-    function selectZone(zoneId) {
-        highlightedCols = []; highlightedRows = []; // clear dim highlights
-        activeDimId = null;
-        pendingGridClick = null;
-        selectedZone = zoneId;
-        draw();
-
-        const info = ZONE_MAP[zoneId];
-        if (!info) return;
-
-        // Highlight related inputs
-        document.querySelectorAll('.field input').forEach(i => i.classList.remove('highlight'));
-        info.inputs.forEach(key => {
-            const el = document.querySelector(`[data-input="${key}"]`);
-            if (el) { el.classList.add('highlight'); el.closest('.field').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
-        });
-
-        // Update hint
-        const hint = document.getElementById('hint');
-        hint.textContent = `🔍 ${info.label} — Mesures liées : ${info.inputs.join(', ')}`;
-        hint.className = 'hint active';
-    }
-
-    function clearSelection() {
-        selectedZone = null;
-        activeDimId = null;
-        pendingGridClick = null;
-        highlightedCols = []; highlightedRows = [];
-        document.querySelectorAll('.field input').forEach(i => i.classList.remove('highlight'));
-        document.getElementById('hint').textContent = 'Clique sur une zone du plan pour voir ses mesures liées';
-        document.getElementById('hint').className = 'hint';
-        draw();
-    }
-
-    // ── SVG Helpers ──
-    function focusInput(id, event) {
-        if (event) event.stopPropagation();
-        pendingGridClick = null;
-
-        if (activeDimId === id) {
-            clearSelection();
-            return;
-        }
-        
-        activeDimId = id;
-
-        // Highlight corresponding grid lines FIRST (works even for virtual IDs)
-        const grid = DIM_GRID[id];
-        if (grid) {
-            selectedZone = null;
-            highlightedCols = grid.cols;
-            highlightedRows = grid.rows;
-            document.querySelectorAll('.field input').forEach(i => i.classList.remove('highlight'));
-            document.getElementById('hint').textContent = `📐 Dimension ${id.replace('val_','')} — Grille : ${[...grid.cols, ...grid.rows].join(', ')}`;
-            document.getElementById('hint').className = 'hint active';
-            draw();
-        }
-
-        const el = document.getElementById(id);
-        if(!el) return;
-        if(el.disabled && el.parentElement) {
-            el.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            return;
-        }
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.classList.remove('flash-highlight');
-        void el.offsetWidth;
-        el.classList.add('flash-highlight');
-        
-        // Prevent native keyboard from popping up automatically on mobile
-        if (window.innerWidth > 768) {
-            el.focus();
-            el.select();
-        }
-    }
-
-    function dimH(x1, x2, y, val, color, extraText, isGlow, inputId) {
-        if(x1 > x2) { let t=x1; x1=x2; x2=t; }
-        const actualGlow = isGlow || (inputId && activeDimId === inputId);
-        const midX = (x1 + x2) / 2;
-        const op = actualGlow ? 1 : 0.7;
-        const sw = actualGlow ? 1.5 : 1;
-        const glow = actualGlow ? 'filter="url(#glow)" font-weight="800"' : 'font-weight="600"';
-        const text = extraText ? `${extraText} ${val}"` : `${val}"`;
-        const wrapStart = inputId ? `<g onclick="focusInput('${inputId}', event)" class="clickable-dim" style="cursor:pointer">` : `<g>`;
-        const lw = Math.max(26, text.length * 6 + 10);
-        return `${wrapStart}
-            <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${color}" stroke-width="${sw}" opacity="${op}" />
-            <line x1="${x1}" y1="${y-4}" x2="${x1}" y2="${y+4}" stroke="${color}" stroke-width="1.5" opacity="${op}" />
-            <line x1="${x2}" y1="${y-4}" x2="${x2}" y2="${y+4}" stroke="${color}" stroke-width="1.5" opacity="${op}" />
-            <rect x="${midX - lw/2}" y="${y - 7}" width="${lw}" height="12" rx="2" fill="#0b1120" stroke="${color}" stroke-width="0.5" opacity="1" />
-            <text x="${midX}" y="${y + 2}" fill="${color}" font-size="9" ${glow} text-anchor="middle" letter-spacing="1" opacity="${op}" style="pointer-events:none">${text}</text>
-        </g>`;
-    }
-    function dimV(ya, yb, x, val, color, tag, isGlow, inputId) {
-        if(ya > yb) { let t=ya; ya=yb; yb=t; }
-        const actualGlow = isGlow || (inputId && activeDimId === inputId);
-        const m = (ya + yb) / 2;
-        const op = actualGlow ? 1 : 0.7;
-        const sw = actualGlow ? 1.5 : 1;
-        const glow = actualGlow ? 'filter="url(#glow)" font-weight="800"' : 'font-weight="600"';
-        const text = tag ? `${tag} ${val}"` : `${val}"`;
-        const wrapStart = inputId ? `<g onclick="focusInput('${inputId}', event)" class="clickable-dim" style="cursor:pointer">` : `<g>`;
-        
-        const lw = Math.max(26, text.length * 6 + 10);
-        return `${wrapStart}
-            <line x1="${x}" y1="${ya}" x2="${x}" y2="${yb}" stroke="${color}" stroke-width="${sw}" opacity="${op}" />
-            <line x1="${x-4}" y1="${ya}" x2="${x+4}" y2="${ya}" stroke="${color}" stroke-width="1.5" opacity="${op}" />
-            <line x1="${x-4}" y1="${yb}" x2="${x+4}" y2="${yb}" stroke="${color}" stroke-width="1.5" opacity="${op}" />
-            <rect x="${x - 6}" y="${m - lw/2}" width="12" height="${lw}" rx="2" fill="#0b1120" stroke="${color}" stroke-width="0.5" opacity="1" />
-            <text x="${x}" y="${m}" dy="0.3em" fill="${color}" font-size="9" ${glow} text-anchor="middle" letter-spacing="1" opacity="${op}" transform="rotate(-90,${x},${m})" style="pointer-events:none">${text}</text>
-        </g>`;
-    }
-    function nodeCircle(x, y, letter, col, glow) {
-        const r = glow ? 11 : 8;
-        const sw = glow ? 2.5 : 1.5;
-        const pulse = glow ? `<animate attributeName="r" values="${r};${r+3};${r}" dur="1.2s" repeatCount="indefinite"/>` : '';
-        return `<g onclick="handleGridClick('${letter}', event)" style="cursor:pointer">
-                <circle cx="${x}" cy="${y}" r="${r}" fill="#0f1729" stroke="${col}" stroke-width="${sw}">${pulse}</circle>
-                <text x="${x}" y="${y+3}" fill="${col}" font-family="JetBrains Mono,monospace" font-size="${glow?10:8}" font-weight="700" text-anchor="middle" style="pointer-events:none">${letter}</text>
-                </g>`;
-    }
-    
-    function handleGridClick(char, event) {
-        if (event) event.stopPropagation();
-        
-        if (pendingGridClick === char) {
-            pendingGridClick = null; // Toggle off
-            clearSelection();
-            return;
-        }
-
-        if (!pendingGridClick) {
-            // First click
-            pendingGridClick = char;
-            selectedZone = null;
-            activeDimId = null;
-            highlightedCols = []; highlightedRows = [];
-            document.querySelectorAll('.field input').forEach(i => i.classList.remove('highlight'));
-            document.getElementById('hint').textContent = `📍 Coordonnée sélectionnée : ${char}. Clique sur une deuxième pour voir la liaison.`;
-            document.getElementById('hint').className = 'hint active';
-            draw();
-            return;
-        }
-
-        // Second click
-        const pair1 = pendingGridClick;
-        const pair2 = char;
-        pendingGridClick = null;
-
-        let matchedId = null;
-        for (const [id, grid] of Object.entries(DIM_GRID)) {
-            if (grid.cols.includes(pair1) && grid.cols.includes(pair2)) { matchedId = id; break; }
-            if (grid.rows.includes(pair1) && grid.rows.includes(pair2)) { matchedId = id; break; }
-        }
-
-        if (matchedId) {
-            focusInput(matchedId, event);
-        } else {
-            pendingGridClick = char;
-            document.getElementById('hint').textContent = `🚫 Aucune dimension directe entre ${pair1} et ${pair2}. Nouvelle coordonnée en attente : ${char}.`;
-            draw();
-        }
-    }
-    
-    // Ext: Lignes d'attache pleines (witness lines) locales
-    function ext(x1, y1, x2, y2) {
-        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#475569" stroke-width="0.6" opacity="0.8" />`;
-    }
-
-    // Axes structuraux d'implantation (Trait mixte)
-    function axisLine(x, y1, y2, letter, isNodeGlowFn) {
-        const glow = isNodeGlowFn(letter);
-        const col = glow ? '#93c5fd' : '#475569';
-        const op  = glow ? '0.9' : '0.4';
-        const sw  = glow ? '1.5' : '1';
-        return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="${sw}" stroke-dasharray="20,6,4,6" opacity="${op}" style="pointer-events:none" />`;
-    }
-
-    function onOffsetGChange() {
-        const AB = +document.getElementById('val_AB').value || 0;
-        const BC = +document.getElementById('val_BC').value || 0;
-        const offsetG = +document.getElementById('val_offsetG').value || 0;
-        document.getElementById('val_garageW').value = (AB + BC) - offsetG;
-        draw();
-    }
-    function onOffsetHChange() {
-        const AB = +document.getElementById('val_AB').value || 0;
-        const BD = +document.getElementById('val_BD').value || 0;
-        const DE = +document.getElementById('val_DE').value || 0;
-        const offsetH = +document.getElementById('val_offsetH').value || 0;
-        document.getElementById('val_parkingW').value = (AB + BD + DE) - offsetH;
-        draw();
-    }
-
-    // ── Main Draw ──
-    function draw() {
-        const AB  = +document.getElementById('val_AB').value || 254;
-        const BC  = +document.getElementById('val_BC').value || 35.5;
-        const BD  = +document.getElementById('val_BD').value || 51;
-        const DE  = +document.getElementById('val_DE').value || 63;
-        const Yt  = +document.getElementById('val_Yt').value || 295;
-        const Yr  = +document.getElementById('val_Yr').value || 84;
-        const pbG = +document.getElementById('val_pbG').value || 44;
-        const pbM = +document.getElementById('val_pbM').value || 44;
-        const ch  = +document.getElementById('val_ch').value || 39;
-        const garD = +document.getElementById('val_garageD').value || 100;
-        let garW = +document.getElementById('val_garageW').value || (AB + BC);
-        const depW = +document.getElementById('val_deportW').value || 200;
-        const parkD = +document.getElementById('val_parkingD').value || 0;
-        let parkW = +document.getElementById('val_parkingW').value || 0;
-        const showGrid = document.getElementById('chk_grid').checked;
-        const snapHGA = document.getElementById('chk_snapHGA').checked;
-
-        // ── SYSTÈME NODAL (X Axis) ──
-        const nodes = {
-            A: 0,
-            B: AB,
-            C: AB + BC,
-            D: AB + BD,
-            E: AB + BD + DE
-        };
-        // Nœuds dérivés (Indépendants)
-        nodes.F = nodes.D + depW; // Bord droit Déportation
-        nodes.K = nodes.B - ch;   // Coin intérieur platebande haut / chemin porte
-        
-        // Parametric Constraints (Snap)
-        const iGarW = document.getElementById('val_garageW');
-        const iParkW = document.getElementById('val_parkingW');
-        
-        if (snapHGA) {
-            nodes.G = nodes.A; 
-            nodes.H = nodes.A;
-            garW = nodes.C - nodes.A;
-            parkW = nodes.E - nodes.A;
-            iGarW.value = garW; // Force update width
-            iParkW.value = parkW;
-            iGarW.disabled = true;
-            iParkW.disabled = true;
-            iGarW.parentElement.style.opacity = '0.5';
-            iParkW.parentElement.style.opacity = '0.5';
-        } else {
-            nodes.G = nodes.C - garW;
-            nodes.H = nodes.E - parkW;
-            iGarW.disabled = false;
-            iParkW.disabled = false;
-            iGarW.parentElement.style.opacity = '1';
-            iParkW.parentElement.style.opacity = '1';
-        }
-        
-        // Push 2-way binding to UI if not currently being typed in by user
-        if (document.activeElement?.id !== 'val_offsetG') {
-            const el = document.getElementById('val_offsetG');
-            if(el) el.value = parseFloat((nodes.G - nodes.A).toFixed(1));
-        }
-        if (document.activeElement?.id !== 'val_offsetH') {
-            const el = document.getElementById('val_offsetH');
-            if(el) el.value = parseFloat((nodes.H - nodes.A).toFixed(1));
-        }
-
-        const y1=0, y3=Yt, y2=y3-Yr;
-
-        // Chess-grid mapping (columns A→I left→right, rows 1→5 top→bottom)
-        const cols = { A: nodes.H, B: nodes.G, C: nodes.A, D: nodes.K, E: nodes.B, F: nodes.C, G: nodes.D, H: nodes.E, I: nodes.F };
-        const rowsY = { 1: -garD - parkD, 2: -garD, 3: y1, 4: y1 + pbG, 5: y2, 6: y3 - pbM, 7: y3 };
-        const gridBubbleY = rowsY[1] - 40;
-        const gridBubbleX = Math.min(...Object.values(cols)) - 40;
-
-        const fenceV = y2, fenceH = nodes.E - nodes.C;
-        const totalFence = fenceV + fenceH;
-        const timbers = Math.ceil(totalFence / 144);
-
-        document.getElementById('takeoff').innerHTML = `
-            <h3>⑤ Quantités</h3>
-            <div class="takeoff-row"><span class="takeoff-label">Muret vertical</span><span class="takeoff-value">${fenceV}" (${(fenceV/12).toFixed(1)}')</span></div>
-            <div class="takeoff-row"><span class="takeoff-label">Fermeture haut</span><span class="takeoff-value">${fenceH.toFixed(1)}" (${(fenceH/12).toFixed(1)}')</span></div>
-            <div class="takeoff-row"><span class="takeoff-label">Total</span><span class="takeoff-value" style="color:#34d399">${totalFence.toFixed(1)}" (${(totalFence/12).toFixed(1)}')</span></div>
-            <div class="takeoff-row"><span class="takeoff-label">Poutres 8×8×12'</span><span class="takeoff-value" style="color:#fbbf24">${timbers}</span></div>
-        `;
-
-        // Helper: is zone selected?
-        const sel = selectedZone;
-        const z = (id) => sel === id;
-        const zInputs = sel ? (ZONE_MAP[sel]?.inputs || []) : [];
-        const zCols = sel ? (ZONE_MAP[sel]?.cols || []) : [];
-        const zRows = sel ? (ZONE_MAP[sel]?.rows || []) : [];
-        const isColGlow = (c) => zCols.includes(c) || highlightedCols.includes(c) || c === pendingGridClick;
-        const isRowGlow = (r) => zRows.includes(r) || highlightedRows.includes(r) || r === pendingGridClick;
-        const isDimGlow = (inputKey) => zInputs.includes(inputKey);
-
-        // Adaptive row system
-        const rowSpacing = 22;
-        const dimTopRow1 = y1 - 18;
-        const dimTopRow2 = dimTopRow1 - rowSpacing;
-        const dimTopRow3 = dimTopRow2 - rowSpacing;
-        const dimBotRow = y3 + 40;
-        const dimBotRow2 = dimBotRow + 22;
-
-        const content = `
-            <defs>
-                <filter id="glow">
-                    <feGaussianBlur stdDeviation="4" result="blur"/>
-                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-                <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
-                    <line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="0.5" />
-                </pattern>
-                <pattern id="hatchGreen" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(135)">
-                    <line x1="0" y1="0" x2="0" y2="8" stroke="#166534" stroke-width="0.5" />
-                </pattern>
-                
-                <!-- Grid Patterns (1" / 12" / 60") -->
-                <pattern id="microGrid" width="1" height="1" patternUnits="userSpaceOnUse">
-                    <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#334155" stroke-width="0.1" opacity="0.4"/>
-                </pattern>
-                <pattern id="smallGrid" width="12" height="12" patternUnits="userSpaceOnUse">
-                    <rect width="12" height="12" fill="url(#microGrid)" />
-                    <path d="M 12 0 L 0 0 0 12" fill="none" stroke="#475569" stroke-width="0.3" opacity="0.6"/>
-                </pattern>
-                <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
-                    <rect width="60" height="60" fill="url(#smallGrid)" />
-                    <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#64748b" stroke-width="1.0" opacity="0.6"/>
-                </pattern>
-            </defs>
-
-            <!-- Background Grid -->
-            ${showGrid ? '<rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#grid)" style="pointer-events:none;" />' : ''}
-
-            <!-- ═══ STRUCTURES ═══ -->
-
-            <!-- Stationnement -->
-            <g data-zone="parking" style="cursor:pointer">
-                <rect x="${nodes.H}" y="${-garD - parkD}" width="${parkW}" height="${parkD}"
-                    fill="#1e293b" fill-opacity="${z('parking') ? 0.8 : 0.5}"
-                    stroke="${z('parking') ? '#e2e8f0' : '#475569'}" stroke-width="${z('parking') ? 2 : 1}"
-                    stroke-dasharray="4,2" ${z('parking') ? 'filter="url(#glow)"' : ''} />
-                <text x="${nodes.H + parkW/2}" y="${-garD - parkD/2 + 5}" fill="#64748b" font-size="12" font-weight="600" text-anchor="middle" letter-spacing="2" style="pointer-events:none">STATIONNEMENT</text>
-            </g>
-
-            <!-- Garage -->
-            <g data-zone="garage" style="cursor:pointer">
-                <rect x="${nodes.G}" y="${-garD}" width="${garW}" height="${garD}"
-                    fill="url(#hatch)" stroke="${z('garage') ? '#fca5a5' : '#dc2626'}"
-                    stroke-width="${z('garage') ? 3 : 1.5}" opacity="${z('garage') ? 1 : 0.7}"
-                    ${z('garage') ? 'filter="url(#glow)"' : ''} />
-                <text x="${nodes.G + garW/2}" y="${-garD/2 + 5}" fill="#f87171" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="3" opacity="0.7" style="pointer-events:none">GARAGE</text>
-            </g>
-
-            <!-- Platebande Garage -->
-            <g data-zone="pbGarage" style="cursor:pointer">
-                <rect x="${nodes.A}" y="${y1}" width="${nodes.K - nodes.A}" height="${pbG}"
-                    fill="url(#hatchGreen)" stroke="${z('pbGarage') ? '#4ade80' : '#22c55e'}"
-                    stroke-width="${z('pbGarage') ? 2 : 0.5}" opacity="${z('pbGarage') ? 1 : 0.6}"
-                    ${z('pbGarage') ? 'filter="url(#glow)"' : ''} />
-            </g>
-
-            <!-- Chemin Porte -->
-            <rect x="${nodes.B - ch}" y="${y1}" width="${ch}" height="${pbG}" fill="none" stroke="#3b82f6" stroke-width="0.5" stroke-dasharray="3,3" opacity="0.4" />
-
-            <!-- Pavé -->
-            <g data-zone="pave" style="cursor:pointer">
-                <rect x="${nodes.A}" y="${y1 + pbG}" width="${nodes.B - nodes.A}" height="${y3 - pbG - pbM}"
-                    fill="${z('pave') ? '#1e3a5f' : 'transparent'}" fill-opacity="${z('pave') ? 0.3 : 0}"
-                    stroke="${z('pave') ? '#60a5fa' : '#334155'}" stroke-width="${z('pave') ? 2 : 1}"
-                    ${z('pave') ? 'filter="url(#glow)"' : ''} />
-                <!-- Chemin porte = pavé qui monte jusqu'à y1 -->
-                <rect x="${nodes.K}" y="${y1}" width="${nodes.B - nodes.K}" height="${pbG}"
-                    fill="${z('pave') ? '#1e3a5f' : 'transparent'}" fill-opacity="${z('pave') ? 0.2 : 0}"
-                    stroke="${z('pave') ? '#60a5fa' : '#334155'}" stroke-width="${z('pave') ? 1.5 : 0.5}"
-                    stroke-dasharray="3,3" />
-                <text x="${(nodes.A + nodes.B)/2}" y="${(y1+pbG+y3-pbM)/2 - 5}" fill="${z('pave') ? '#60a5fa' : '#334155'}" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="6" style="pointer-events:none">PAVÉ EXISTANT</text>
-                <text x="${(nodes.A + nodes.B)/2}" y="${(y1+pbG+y3-pbM)/2 + 12}" fill="${z('pave') ? '#93c5fd' : '#334155'}" font-size="10" text-anchor="middle" style="pointer-events:none">(${AB}" × ${Yt - pbG - pbM}")</text>
-            </g>
-
-            <!-- Platebande Maison -->
-            <g data-zone="pbMaison" style="cursor:pointer">
-                <rect x="${nodes.A}" y="${y3 - pbM}" width="${nodes.B - nodes.A}" height="${pbM}"
-                    fill="url(#hatchGreen)" stroke="${z('pbMaison') ? '#4ade80' : '#22c55e'}"
-                    stroke-width="${z('pbMaison') ? 2 : 0.5}" opacity="${z('pbMaison') ? 1 : 0.6}"
-                    ${z('pbMaison') ? 'filter="url(#glow)"' : ''} />
-            </g>
-
-            <!-- Gap B→D -->
-            <g data-zone="gapBD" style="cursor:pointer">
-                <rect x="${nodes.B}" y="${y3 - pbM - 20}" width="${nodes.D - nodes.B}" height="20" fill="transparent" />
-            </g>
-
-            <!-- Maison -->
-            <g data-zone="maison" style="cursor:pointer">
-                <rect x="${nodes.A}" y="${y3}" width="${nodes.D - nodes.A}" height="60"
-                    fill="url(#hatch)" stroke="${z('maison') ? '#94a3b8' : '#64748b'}"
-                    stroke-width="${z('maison') ? 3 : 1.5}"
-                    ${z('maison') ? 'filter="url(#glow)"' : ''} />
-                <text x="${(nodes.A + nodes.D)/2}" y="${y3 + 35}" fill="#475569" font-size="16" font-weight="700" text-anchor="middle" letter-spacing="4" style="pointer-events:none">MAISON</text>
-            </g>
-
-            <!-- Déportation -->
-            <g data-zone="deport" style="cursor:pointer">
-                <rect x="${nodes.D}" y="${y2}" width="${nodes.F - nodes.D}" height="${Yr + 60}"
-                    fill="#1e293b" fill-opacity="${z('deport') ? 0.8 : 0.3}"
-                    stroke="${z('deport') ? '#cbd5e1' : '#64748b'}" stroke-width="${z('deport') ? 2 : 1.5}"
-                    ${z('deport') ? 'filter="url(#glow)"' : ''} />
-            </g>
-
-            <!-- Mur Intérieur -->
-            <line x1="${nodes.D}" y1="${y2}" x2="${nodes.D}" y2="${y3}" stroke="#e2e8f0" stroke-width="3" />
-
-            <!-- Muret -->
-            <g data-zone="muret" style="cursor:pointer">
-                <line x1="${nodes.E}" y1="${y1}" x2="${nodes.E}" y2="${y2}" stroke="${z('muret') ? '#fbbf24' : '#f59e0b'}" stroke-width="${z('muret') ? 8 : 6}" stroke-linecap="round" ${z('muret') ? 'filter="url(#glow)"' : ''} />
-                <line x1="${nodes.C}" y1="${y1}" x2="${nodes.E}" y2="${y1}" stroke="${z('muret') ? '#fbbf24' : '#f59e0b'}" stroke-width="${z('muret') ? 8 : 6}" stroke-linecap="round" ${z('muret') ? 'filter="url(#glow)"' : ''} />
-                <rect x="${nodes.E + 12}" y="${y1 + 54}" width="14" height="36" rx="3" fill="#f59e0b" fill-opacity="0.15" stroke="#f59e0b" stroke-width="0.5" style="pointer-events:none" />
-                <text x="${nodes.E + 19}" y="${y1 + 72}" fill="#fbbf24" font-size="8" font-weight="700" text-anchor="middle" transform="rotate(-90,${nodes.E+19},${y1+72})" style="pointer-events:none">MURET</text>
-            </g>
-
-            <!-- Ligne Mitoyenne -->
-            <line x1="${cols.H}" y1="${gridBubbleY - 35}" x2="${cols.H}" y2="${rowsY[4]}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="16,6" opacity="0.7" style="pointer-events:none" />
-            <text x="${cols.H}" y="${gridBubbleY - 45}" fill="#fbbf24" font-size="9" font-weight="700" text-anchor="middle" letter-spacing="2" opacity="0.9" style="pointer-events:none">▼ MITOYENNE ▼</text>
-
-            <!-- ═══ STRUCTURAL GRID ═══ -->
-            <!-- Column grid lines (vertical) -->
-            ${Object.entries(cols).map(([k, x]) => {
-                const gl = isColGlow(k);
-                return `<line x1="${x}" y1="${gridBubbleY + 12}" x2="${x}" y2="${dimBotRow2 + 15}" stroke="${gl ? '#93c5fd' : '#334155'}" stroke-width="${gl ? 1.2 : 0.5}" stroke-dasharray="20,6,4,6" opacity="${gl ? 0.7 : 0.25}" style="pointer-events:none" />`;
-            }).join('\n            ')}
-
-            <!-- Row grid lines (horizontal) -->
-            ${Object.entries(rowsY).map(([k, y]) => {
-                const gl = isRowGlow(k);
-                return `<line x1="${gridBubbleX + 12}" y1="${y}" x2="${Math.max(...Object.values(cols)) + 50}" y2="${y}" stroke="${gl ? '#93c5fd' : '#334155'}" stroke-width="${gl ? 1.2 : 0.5}" stroke-dasharray="20,6,4,6" opacity="${gl ? 0.7 : 0.25}" style="pointer-events:none" />`;
-            }).join('\n            ')}
-
-            <!-- ═══ DIMENSION LINES ═══ -->
-            <!-- A–H (Parking width) -->
-            ${dimH(cols.A, cols.H, rowsY[1] - 15, parkW, '#bfdbfe', 'A–H', isDimGlow('parkW'), 'val_parkingW')}
-
-            <!-- 1–2 (Parking depth) -->
-            ${dimV(rowsY[1], rowsY[2], cols.A - 20, parkD, '#bfdbfe', '1–2', isDimGlow('parkD'), 'val_parkingD')}
-
-            <!-- B–F (Garage width) -->
-            ${dimH(cols.B, cols.F, rowsY[2] - 15, garW, '#fca5a5', 'B–F', isDimGlow('garW'), 'val_garageW')}
-
-            <!-- C–B, C–A (Offsets) — drawn LAST so labels sit on top -->
-            ${(cols.B !== cols.C) ? dimH(cols.C, cols.B, rowsY[2] - 15, Math.abs(cols.B - cols.C), '#94a3b8', 'C–B', isDimGlow('garW'), 'val_offsetG') : ''}
-            ${(cols.A !== cols.C) ? dimH(cols.C, cols.A, rowsY[1] - 15, Math.abs(cols.A - cols.C), '#94a3b8', 'C–A', isDimGlow('parkW'), 'val_offsetH') : ''}
-
-            <!-- D–E (Chemin porte - row 1) -->
-            ${dimH(cols.D, cols.E, dimTopRow1, ch, '#67e8f9', 'D–E', isDimGlow('ch'), 'val_ch')}
-
-            <!-- C–E (Pavé width - row 2) -->
-            ${dimH(cols.C, cols.E, dimTopRow2, AB, '#60a5fa', 'C–E', isDimGlow('AB'), 'val_AB')}
-
-            <!-- E–F (Garage overhang - row 3) -->
-            ${dimH(cols.E, cols.F, dimTopRow3, BC, '#fca5a5', 'E–F', isDimGlow('BC'), 'val_BC')}
-
-            <!-- E–G, G–H, G–I (bottom dims) -->
-            ${ext(cols.E, rowsY[5], cols.E, dimBotRow - 5)}
-            ${ext(cols.G, rowsY[5], cols.G, dimBotRow - 5)}
-            ${ext(cols.H, rowsY[5], cols.H, dimBotRow - 5)}
-            ${ext(cols.I, rowsY[5], cols.I, dimBotRow2 - 5)}
-            ${dimH(cols.E, cols.G, dimBotRow, BD, '#d8b4fe', 'E–G', isDimGlow('BD'), 'val_BD')}
-            ${dimH(cols.G, cols.H, dimBotRow, DE, '#fde68a', 'G–H', isDimGlow('DE'), 'val_DE')}
-            ${dimH(cols.G, cols.I, dimBotRow2, depW, '#cbd5e1', 'G–I', isDimGlow('depW'), 'val_deportW')}
-
-            <!-- 3–7 (Y total) -->
-            ${ext(cols.H, rowsY[3], cols.H + 35, rowsY[3])}
-            ${ext(cols.H, rowsY[7], cols.H + 35, rowsY[7])}
-            ${dimV(rowsY[3], rowsY[7], cols.H + 40, Yt, '#94a3b8', '3–7', isDimGlow('Yt'), 'val_Yt')}
-
-            <!-- 2–3 (Garage depth) -->
-            ${dimV(rowsY[2], rowsY[3], cols.A - 20, garD, '#fca5a5', '2–3', isDimGlow('garD'), 'val_garageD')}
-
-            <!-- Segment breakdown: 3–4, 4–6, 6–7 (left column) -->
-            ${ext(cols.C, rowsY[3], cols.C - 50, rowsY[3])}
-            ${ext(cols.C, rowsY[4], cols.C - 50, rowsY[4])}
-            ${ext(cols.C, rowsY[6], cols.C - 50, rowsY[6])}
-            ${ext(cols.C, rowsY[7], cols.C - 50, rowsY[7])}
-            ${dimV(rowsY[3], rowsY[4], cols.C - 55, pbG, '#22c55e', '3–4', isDimGlow('pbG'), 'val_pbG')}
-            ${dimV(rowsY[4], rowsY[6], cols.C - 25, Yt - pbG - pbM, '#60a5fa', '4–6', isDimGlow('AB'), 'val_paveH')}
-            ${dimV(rowsY[6], rowsY[7], cols.C - 55, pbM, '#22c55e', '6–7', isDimGlow('pbM'), 'val_pbM')}
-
-            <!-- 5–7 (Y recul) -->
-            ${ext(cols.G, rowsY[5], cols.G - 20, rowsY[5])}
-            ${dimV(rowsY[5], rowsY[7], cols.G - 25, Yr, '#e2e8f0', '5–7', isDimGlow('Yr'), 'val_Yr')}
-
-            <!-- Grid bubbles — columns (above, stacked when overlapping) -->
-            ${(() => {
-                const grp = {};
-                Object.entries(cols).forEach(([k, x]) => {
-                    const rx = Math.round(x);
-                    if (!grp[rx]) grp[rx] = [];
-                    grp[rx].push(k);
-                });
-                return Object.values(grp).flatMap(group =>
-                    group.map((k, i) => nodeCircle(cols[k], gridBubbleY - i * 20, k, isColGlow(k) ? '#93c5fd' : '#64748b', isColGlow(k)))
-                ).join('\n            ');
-            })()}
-
-            <!-- Grid bubbles — rows (left, stacked when overlapping) -->
-            ${(() => {
-                const grp = {};
-                Object.entries(rowsY).forEach(([k, y]) => {
-                    const ry = Math.round(y);
-                    if (!grp[ry]) grp[ry] = [];
-                    grp[ry].push(k);
-                });
-                return Object.values(grp).flatMap(group =>
-                    group.map((k, i) => nodeCircle(gridBubbleX - i * 20, rowsY[k], k, isRowGlow(k) ? '#93c5fd' : '#64748b', isRowGlow(k)))
-                ).join('\n            ');
-            })()}
-
-
-
-            <!-- Cad Scale Legend Overlay -->
-            ${showGrid ? `
-            <g transform="translate(${cols.A}, ${dimBotRow + 30})" style="pointer-events:none;">
-                <text x="0" y="-10" fill="#94a3b8" font-family="JetBrains Mono,monospace" font-size="8" font-weight="700" letter-spacing="1">ÉCHELLE (SCALE)</text>
-                <rect x="0" y="0" width="60" height="4" fill="#334155" />
-                <rect x="60" y="0" width="60" height="4" fill="#94a3b8" />
-                <rect x="120" y="0" width="60" height="4" fill="#334155" />
-                <rect x="180" y="0" width="60" height="4" fill="#94a3b8" />
-                
-                <text x="0" y="16" fill="#64748b" font-family="JetBrains Mono,monospace" font-size="7" text-anchor="middle">0'</text>
-                <text x="60" y="16" fill="#64748b" font-family="JetBrains Mono,monospace" font-size="7" text-anchor="middle">5'</text>
-                <text x="120" y="16" fill="#64748b" font-family="JetBrains Mono,monospace" font-size="7" text-anchor="middle">10'</text>
-                <text x="180" y="16" fill="#64748b" font-family="JetBrains Mono,monospace" font-size="7" text-anchor="middle">15'</text>
-                <text x="240" y="16" fill="#64748b" font-family="JetBrains Mono,monospace" font-size="7" text-anchor="middle">20'</text>
-
-                <text x="0" y="32" fill="#475569" font-family="JetBrains Mono,monospace" font-size="7">QUADRILLAGE MINEUR = 1" (POUCE)</text>
-                <text x="0" y="44" fill="#475569" font-family="JetBrains Mono,monospace" font-size="7">QUADRILLAGE MOYEN = 1'-0" (12")</text>
-                <text x="0" y="56" fill="#475569" font-family="JetBrains Mono,monospace" font-size="7">QUADRILLAGE MAJEUR = 5'-0" (60")</text>
-            </g>
-            ` : ''}
-        `;
-
-        svgEl.innerHTML = content;
-        const r = canvasEl.getBoundingClientRect();
-        svgEl.setAttribute('width', r.width);
-        svgEl.setAttribute('height', r.height);
-        applyViewBox();
-        saveConfig();
-    }
-
-    function preparePrint() {
-        resetZoom(); // Force un cadrage parfait qui englobe tout le plan
-        setTimeout(() => window.print(), 100); // Laisse le SVG se rafraîchir d'abord
-    }
-
-    window.addEventListener('load', () => { loadConfig(); draw(); resetZoom(); });
-    window.addEventListener('resize', () => {
-        const r = canvasEl.getBoundingClientRect();
-        svgEl.setAttribute('width', r.width);
-        svgEl.setAttribute('height', r.height);
-    });
-    </script>
+<body id="haut">
+
+<header class="tete"><div class="dans">
+<a class="marque" href="#haut" aria-label="Projet Hexagon"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 3.6c1.5 0 2.9.4 4.2 1.1l8.4 4.9a8.4 8.4 0 0 1 4.2 7.3v6.2c0 3-1.6 5.800-4.2 7.300l-8.4 4.900a8.400 8.400 0 0 1-8.400 0l-8.400-4.900a8.400 8.400 0 0 1-4.200-7.300v-6.200c0-3 1.600-5.800 4.200-7.300l8.400-4.900A8.400 8.400 0 0 1 20 3.600Z"/></svg><span>Projet Hexagon</span></a>
+<nav class="nav" aria-label="Sections"><a href="#jeu"><span data-t="navJeu">Le jeu</span></a><a href="#beta"><span data-t="navBeta">Bêta</span></a></nav>
+<button class="langue" type="button" id="langue" aria-label="Read in English">EN</button>
+<a class="btn petit" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a>
+</div></header>
+<main>
+<section class="ouverture" aria-labelledby="t-ouverture"><div class="dans">
+<p class="puce rev"><span data-t="quebec">Fait au Québec.</span></p>
+<h1 id="t-ouverture" class="rev" style="--i:1"><span data-t="accroche">Ta ville, une case à la fois.</span></h1>
+<p class="ligne rev" style="--i:2"><span data-t="ligne">Un jeu de territoire qui se joue à pied. Marche pour dévoiler la carte, prends des cases, et garde-les face aux autres joueurs.</span></p>
+<div class="appels rev" style="--i:3"><a class="btn" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a>
+<a class="btn fil" href="#jeu"><span data-t="voir">Voir le jeu</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v10M3.500 8.500 8 13l4.500-4.500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<figure class="heros rev" style="--i:4"><picture><source media="(min-width: 761px)" srcset="accueil/accueil-v3-ouverture-large.webp" width="1600" height="900">
+<img src="accueil/accueil-v3-ouverture-haut.webp" width="1200" height="675" alt="Dans le jeu." data-alt="altOuverture" fetchpriority="high" decoding="async"></picture></figure>
+</div></section>
+<section class="section" id="jeu" aria-labelledby="t-jeu"><div class="dans">
+<h2 id="t-jeu" class="rev"><span data-t="comment">Comment ça se joue</span></h2>
+<ol class="cartes">
+<li class="carte sable rev" style="--i:0">
+<span class="num" aria-hidden="true">01</span>
+<h3><span data-t="marche">Marche. La carte se dévoile.</span></h3>
+<figure class="tel" data-video="accueil/accueil-v3-marche.mp4" data-video-fr="accueil/accueil-v3-marche.mp4" data-video-en="accueil/accueil-v3-marche-en.mp4"><img src="accueil/accueil-v3-marche.webp" data-src-fr="accueil/accueil-v3-marche.webp" data-src-en="accueil/accueil-v3-marche-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altMarche" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
+</li>
+<li class="carte vert rev" style="--i:1">
+<span class="num" aria-hidden="true">02</span>
+<h3><span data-t="recolte">Récolte ce qui pousse sur ton chemin.</span></h3>
+<figure class="tel" data-video="accueil/accueil-v3-recolte.mp4" data-video-fr="accueil/accueil-v3-recolte.mp4" data-video-en="accueil/accueil-v3-recolte-en.mp4"><img src="accueil/accueil-v3-recolte.webp" data-src-fr="accueil/accueil-v3-recolte.webp" data-src-en="accueil/accueil-v3-recolte-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altRecolte" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
+</li>
+<li class="carte lilas rev" style="--i:2">
+<span class="num" aria-hidden="true">03</span>
+<h3><span data-t="vol">Prends une case, ou vole celle d’un autre. Trois collées lèvent ton drapeau.</span></h3>
+<figure class="tel" data-video="accueil/accueil-v3-garde.mp4" data-video-fr="accueil/accueil-v3-garde.mp4" data-video-en="accueil/accueil-v3-garde-en.mp4"><img src="accueil/accueil-v3-garde.webp" data-src-fr="accueil/accueil-v3-garde.webp" data-src-en="accueil/accueil-v3-garde-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altGarde" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
+</li>
+<li class="carte corail rev" style="--i:3">
+<span class="num" aria-hidden="true">04</span>
+<h3><span data-t="prendsMerveille">Prends une merveille. Elle rejoint ton Refuge.</span></h3>
+<figure class="tel" data-video="accueil/accueil-v3-merveilles.mp4" data-video-fr="accueil/accueil-v3-merveilles.mp4" data-video-en="accueil/accueil-v3-merveilles-en.mp4"><img src="accueil/accueil-v3-merveilles.webp" data-src-fr="accueil/accueil-v3-merveilles.webp" data-src-en="accueil/accueil-v3-merveilles-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altMerveilles" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
+</li>
+</ol>
+</div></section>
+
+
+<section class="section beta" id="beta" aria-labelledby="t-beta"><div class="dans grille">
+<div class="rev"><h2 id="t-beta"><span data-t="formT">Deviens bêta-testeur.</span></h2>
+<p class="sous"><span data-t="formS">La bêta est fermée. Chaque demande est lue, et les invitations partent par courriel.</span></p>
+<ol class="etapes"><li><span data-t="etape1">Envoie ta demande.</span></li><li><span data-t="etape2">Elle est lue.</span></li><li><span data-t="etape3">Si elle est retenue, l’invitation arrive par courriel.</span></li></ol></div>
+<div class="fiche rev" style="--i:1" id="fiche">
+<form id="form" novalidate>
+<label><span class="lbl"><span data-t="champ">Ton courriel</span></span>
+<input type="email" name="courriel" id="courriel" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="aide-courriel err-courriel">
+<span class="aide" id="aide-courriel"><span data-t="champAide">Celui de ton compte Apple ou Google : l’invitation y est envoyée.</span></span></label>
+<p class="erreur" id="err-courriel" role="alert"></p>
+<fieldset aria-describedby="err-tel"><legend class="lbl"><span data-t="tel">Ton téléphone</span></legend>
+<div class="choix"><label><input type="radio" name="tel" value="iphone">iPhone</label><label><input type="radio" name="tel" value="android">Android</label></div></fieldset>
+<p class="erreur" id="err-tel" role="alert"></p>
+<label><span class="lbl"><span data-t="ville">Ta ville (facultatif)</span></span>
+<input type="text" name="ville" id="ville" autocomplete="address-level2" maxlength="80"></label>
+<label><span class="lbl"><span data-t="pourquoi">Pourquoi veux-tu tester le jeu ?</span></span>
+<textarea name="pourquoi" id="pourquoi" maxlength="500" aria-describedby="err-pourquoi"></textarea>
+<span class="compte" id="compte" aria-hidden="true">0 / 500</span></label>
+<p class="erreur" id="err-pourquoi" role="alert"></p>
+<label class="coche"><input type="checkbox" id="accord" aria-describedby="err-accord"><span><span data-t="accord">J’ai 14 ans ou plus, et j’accepte que ma demande serve à gérer la bêta.</span></span></label>
+<p class="erreur" id="err-accord" role="alert"></p>
+<p class="legal"><span data-t="desabo">Tu peux faire effacer ta demande en tout temps.</span> <a href="https://projethexagon.com/confidentialite" data-lien="politique"><span data-t="politique">Politique de confidentialité</span></a></p>
+<button class="btn" type="submit"><span data-t="envoyer">Envoyer ma demande</span></button>
+<p class="note"><span data-t="envoiNote">Le bouton ouvre ton courriel, déjà rempli, adressé à contact@projethexagon.com.</span></p>
+</form>
+<div class="merci" id="merci" hidden tabindex="-1"><p><span data-t="merciPublic">Ton courriel est prêt. Envoie-le pour finir ta demande.</span></p><p class="note"><span data-t="merciAide">Rien ne s’est ouvert ? Écris à</span> <a id="lien-courriel" href="mailto:contact@projethexagon.com">contact@projethexagon.com</a>.</p></div>
+</div>
+</div></section>
+</main>
+<footer class="pied"><div class="dans">
+<a class="marque" href="#haut" aria-label="Projet Hexagon"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 3.6c1.5 0 2.9.4 4.2 1.1l8.4 4.9a8.4 8.4 0 0 1 4.2 7.3v6.2c0 3-1.6 5.800-4.2 7.300l-8.4 4.900a8.400 8.400 0 0 1-8.400 0l-8.400-4.900a8.400 8.400 0 0 1-4.200-7.300v-6.200c0-3 1.600-5.800 4.200-7.300l8.400-4.900A8.400 8.400 0 0 1 20 3.600Z"/></svg><span>Projet Hexagon</span></a>
+<a href="https://projethexagon.com/confidentialite" data-lien="conf"><span data-t="conf">Confidentialité</span></a><a href="https://projethexagon.com/suppression-compte" data-lien="supp"><span data-t="supp">Supprimer ton compte</span></a><a href="mailto:contact@projethexagon.com" data-lien="contact"><span data-t="contact">Contact</span></a>
+<span class="societe"><span data-t="quebec">Fait au Québec.</span></span>
+<span class="credit"><span data-t="credit">Carte à l’aquarelle : Stamen Design, CC BY 4.0. Données © OpenStreetMap.</span></span>
+</div></footer>
+<div class="collant" id="collant"><a class="btn" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a></div>
+<script>
+const T = {"langue":{"en":"FR","fr":"EN"},"langueNom":{"en":"Lire en français","fr":"Read in English"},"navJeu":{"en":"The game","fr":"Le jeu"},"navMerveilles":{"en":"Wonders","fr":"Merveilles"},"navBeta":{"en":"Beta","fr":"Bêta"},"quebec":{"en":"Made in Québec.","fr":"Fait au Québec."},"accroche":{"en":"Your city, one hex at a time.","fr":"Ta ville, une case à la fois."},"ligne":{"en":"A territory game played on foot. Walk to uncover the map, take hexes, and hold them against other players.","fr":"Un jeu de territoire qui se joue à pied. Marche pour dévoiler la carte, prends des cases, et garde-les face aux autres joueurs."},"appel":{"en":"Apply for the beta","fr":"Demander l’accès à la bêta"},"voir":{"en":"See the game","fr":"Voir le jeu"},"comment":{"en":"How it plays","fr":"Comment ça se joue"},"marche":{"en":"Walk. The map uncovers itself.","fr":"Marche. La carte se dévoile."},"recolte":{"en":"Pick up what grows on your path.","fr":"Récolte ce qui pousse sur ton chemin."},"prends":{"en":"Hold to take a hex. Three in a row raise your flag.","fr":"Appuie pour prendre une case. Trois collées lèvent ton drapeau."},"garde":{"en":"Every hex can be taken, and taken back.","fr":"Chaque case peut être prise, et reprise."},"vol":{"en":"Take a hex, or steal one. Three in a row raise your flag.","fr":"Prends une case, ou vole celle d’un autre. Trois collées lèvent ton drapeau."},"prendsMerveille":{"en":"Take a wonder. It joins your Realm.","fr":"Prends une merveille. Elle rejoint ton Refuge."},"merveilles":{"en":"And under the fog, wonders.","fr":"Et sous le brouillard, des merveilles."},"formT":{"en":"Become a beta tester.","fr":"Deviens bêta-testeur."},"formS":{"en":"The beta is closed. Every request is read, and invitations go out by email.","fr":"La bêta est fermée. Chaque demande est lue, et les invitations partent par courriel."},"etape1":{"en":"Send your request.","fr":"Envoie ta demande."},"etape2":{"en":"It gets read.","fr":"Elle est lue."},"etape3":{"en":"If it is accepted, the invitation arrives by email.","fr":"Si elle est retenue, l’invitation arrive par courriel."},"champ":{"en":"Your email","fr":"Ton courriel"},"champAide":{"en":"The one on your Apple or Google account: the invitation is sent there.","fr":"Celui de ton compte Apple ou Google : l’invitation y est envoyée."},"tel":{"en":"Your phone","fr":"Ton téléphone"},"ville":{"en":"Your city (optional)","fr":"Ta ville (facultatif)"},"pourquoi":{"en":"Why do you want to test the game?","fr":"Pourquoi veux-tu tester le jeu ?"},"accord":{"en":"I am 14 or older, and I agree that my request is used to run the beta.","fr":"J’ai 14 ans ou plus, et j’accepte que ma demande serve à gérer la bêta."},"envoyer":{"en":"Send my request","fr":"Envoyer ma demande"},"desabo":{"en":"You can have your request deleted at any time.","fr":"Tu peux faire effacer ta demande en tout temps."},"politique":{"en":"Privacy policy","fr":"Politique de confidentialité"},"errCourriel":{"en":"Enter a valid email.","fr":"Entre un courriel valide."},"errTel":{"en":"Choose your phone.","fr":"Choisis ton téléphone."},"errPourquoi":{"en":"Write a few words.","fr":"Écris quelques mots."},"errAccord":{"en":"Check the box to agree.","fr":"Coche la case pour accepter."},"refuge":{"en":"Your Realm keeps your wonders.","fr":"Ton Refuge garde tes merveilles."},"altRefuge":{"en":"In the game: the Realm, with the wonders found so far.","fr":"Dans le jeu : le Refuge, avec les merveilles trouvées jusqu’ici."},"envoiNote":{"en":"The button opens your email, already filled in, addressed to contact@projethexagon.com.","fr":"Le bouton ouvre ton courriel, déjà rempli, adressé à contact@projethexagon.com."},"merciPublic":{"en":"Your email is ready. Send it to complete your request.","fr":"Ton courriel est prêt. Envoie-le pour finir ta demande."},"merciAide":{"en":"Nothing opened? Write to","fr":"Rien ne s’est ouvert ? Écris à"},"sujet":{"en":"Projet Hexagon: beta request","fr":"Projet Hexagon : demande de bêta"},"credit":{"en":"Watercolor map: Stamen Design, CC BY 4.0. Data © OpenStreetMap.","fr":"Carte à l’aquarelle : Stamen Design, CC BY 4.0. Données © OpenStreetMap."},"conf":{"en":"Privacy","fr":"Confidentialité"},"supp":{"en":"Delete your account","fr":"Supprimer ton compte"},"contact":{"en":"Contact","fr":"Contact"},"altOuverture":{"en":"In the game.","fr":"Dans le jeu."},"altMarche":{"en":"In the game.","fr":"Dans le jeu."},"altRecolte":{"en":"In the game.","fr":"Dans le jeu."},"altPrends":{"en":"In the game: the Claim hex button is held; the dragon runs around the hex and draws its border.","fr":"Dans le jeu : le bouton « Prendre l’hex » est maintenu ; le dragon court autour de la case et trace son contour."},"altGarde":{"en":"In the game.","fr":"Dans le jeu."},"altMerveilles":{"en":"In the game.","fr":"Dans le jeu."},"alt-merveille-1":{"en":"A wonder in the game: a kraken around a ship.","fr":"Une merveille du jeu : un kraken autour d’un navire."},"alt-merveille-2":{"en":"A wonder in the game: a Far West train station.","fr":"Une merveille du jeu : une gare du Far West."},"alt-merveille-3":{"en":"A wonder in the game.","fr":"Une merveille du jeu."},"alt-merveille-4":{"en":"A wonder in the game.","fr":"Une merveille du jeu."}}, LIENS = {"conf":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"politique":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"supp":{"en":"https://projethexagon.com/en/delete-account","fr":"https://projethexagon.com/suppression-compte"},"contact":{"en":"mailto:contact@projethexagon.com","fr":"mailto:contact@projethexagon.com"}}, PUBLIC = true;
+let langue = 'fr';
+try { const p = new URLSearchParams(location.search).get('lang'), g = localStorage.getItem('hexagon-langue'); langue = p === 'en' || p === 'fr' ? p : g === 'en' || g === 'fr' ? g : ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en'); } catch (e) { langue = 'fr'; }
+function poser() {
+  document.documentElement.lang = langue;
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = T[el.dataset.t][langue];
+  for (const el of document.querySelectorAll('[data-alt]')) el.alt = T[el.dataset.alt][langue];
+  for (const el of document.querySelectorAll('[data-lien]')) el.href = LIENS[el.dataset.lien][langue];
+  // L'interface du jeu dans l'image et dans la boucle suit la langue, quand la version existe.
+  for (const el of document.querySelectorAll('img[data-src-en]')) { const u = langue === 'en' ? el.dataset.srcEn : el.dataset.srcFr; if (el.getAttribute('src') !== u) el.src = u; }
+  for (const f of document.querySelectorAll('.tel[data-video-fr]')) {
+    const u = (langue === 'en' && f.dataset.videoEn) || f.dataset.videoFr;
+    if (f.dataset.video === u) continue;
+    f.dataset.video = u; delete f.dataset.etat; f.classList.remove('joue');
+    const v = f.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load();
+    if (window.__vue) { window.__vue.unobserve(f); window.__vue.observe(f); }
+  }
+  const b = document.getElementById('langue'); b.textContent = T.langue[langue]; b.setAttribute('aria-label', T.langueNom[langue]);
+  for (const id of ['err-courriel', 'err-tel', 'err-pourquoi', 'err-accord']) document.getElementById(id).textContent = '';
+}
+document.getElementById('langue').addEventListener('click', () => { langue = langue === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('hexagon-langue', langue); } catch (e) { /* sans mémoire */ } poser(); });
+poser();
+// L'en-tête prend un filet quand la page a défilé.
+const tete = document.querySelector('.tete');
+const filet = () => tete.classList.toggle('descendu', scrollY > 8);
+addEventListener('scroll', filet, { passive: true }); filet();
+// L'entrée à l'écran, une fois.
+if ('IntersectionObserver' in window) {
+  const o = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('vu'); o.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  for (const el of document.querySelectorAll('.rev')) o.observe(el);
+  const c = document.getElementById('collant');
+  new IntersectionObserver(es => { for (const e of es) c.classList.toggle('cache', e.isIntersecting); }, { threshold: 0.15 }).observe(document.getElementById('fiche'));
+} else for (const el of document.querySelectorAll('.rev')) el.classList.add('vu');
+// Les boucles : chargées seulement quand leur cadre arrive à l'écran, en pause dès qu'il en sort ; jamais en mouvement réduit.
+const moins = matchMedia('(prefers-reduced-motion: reduce)');
+function jouer(f) {
+  if (moins.matches || f.dataset.etat === 'absente') return;
+  const v = f.querySelector('video');
+  if (!v.getAttribute('src')) {
+    v.addEventListener('playing', () => f.classList.add('joue'));
+    v.addEventListener('error', () => { f.dataset.etat = 'absente'; f.classList.remove('joue'); v.removeAttribute('src'); v.load(); }, { once: true });
+    v.src = f.dataset.video;
+  }
+  const p = v.play(); if (p && p.catch) p.catch(() => {});
+}
+function arreter(f) { const v = f.querySelector('video'); if (v && !v.paused) v.pause(); }
+if ('IntersectionObserver' in window) {
+  const vue = window.__vue = new IntersectionObserver(es => { for (const e of es) (e.isIntersecting ? jouer : arreter)(e.target); }, { threshold: 0.35 });
+  for (const f of document.querySelectorAll('.tel[data-video]')) vue.observe(f);
+}
+// La demande (maquette : rien n'est envoyé).
+const form = document.getElementById('form'), courriel = document.getElementById('courriel'), accord = document.getElementById('accord'), pourquoi = document.getElementById('pourquoi');
+pourquoi.addEventListener('input', () => { document.getElementById('compte').textContent = pourquoi.value.length + ' / 500'; });
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const tel = form.querySelector('input[name="tel"]:checked');
+  const okC = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(courriel.value.trim()), okT = !!tel, okP = pourquoi.value.trim().length >= 10, okA = accord.checked;
+  document.getElementById('err-courriel').textContent = okC ? '' : T.errCourriel[langue];
+  document.getElementById('err-tel').textContent = okT ? '' : T.errTel[langue];
+  document.getElementById('err-pourquoi').textContent = okP ? '' : T.errPourquoi[langue];
+  document.getElementById('err-accord').textContent = okA ? '' : T.errAccord[langue];
+  courriel.classList.toggle('invalide', !okC);
+  if (!okC) { courriel.focus(); return; }
+  if (!okT) { form.querySelector('input[name="tel"]').focus(); return; }
+  if (!okP) { pourquoi.focus(); return; }
+  if (!okA) { accord.focus(); return; }
+  if (PUBLIC) {
+    // Pas de serveur : la demande part par le courriel du visiteur, qu'il envoie lui-même. Rien n'est gardé par la page.
+    const ville = document.getElementById('ville').value.trim();
+    const corps = [T.champ[langue] + ' : ' + courriel.value.trim(), T.tel[langue] + ' : ' + (tel.value === 'iphone' ? 'iPhone' : 'Android'), ville ? T.ville[langue].split(' (')[0] + ' : ' + ville : null, '', T.pourquoi[langue], pourquoi.value.trim()].filter(x => x !== null).join(String.fromCharCode(10));
+    const lien = 'mailto:contact@projethexagon.com?subject=' + encodeURIComponent(T.sujet[langue]) + '&body=' + encodeURIComponent(corps);
+    document.getElementById('lien-courriel').href = lien;
+    location.href = lien;
+  }
+  form.hidden = true; const m = document.getElementById('merci'); m.hidden = false; m.focus();
+});
+</script>
 </body>
 </html>
