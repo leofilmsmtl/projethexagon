@@ -232,7 +232,7 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
   .ouverture, .carte, .nuit, .refuge, .fin { scroll-snap-align: start; }   /* la demande et le pied : une seule zone, qui défile librement */
   html.libre { scroll-snap-type: none; }   /* dans la demande : un défilement ordinaire, jusqu'en bas */
   .ouverture { scroll-margin-top: 60px; }   /* le premier écran : l'en-tête (qui reste collé en haut) et l'ouverture ensemble */
-  .carte { scroll-snap-stop: always; }
+  /* Essai du 4 décembre 2026 (Julien, iPhone sous iOS 27.2 : « ça se repositionne une fois que c'est positionné ») : sans l'arrêt forcé à chaque fiche. */
   .tete .dans { height: 60px; gap: 12px; }
   .nav, .tete .long { display: none; } .tete .court { display: inline-flex; min-height: 40px; padding: 0 16px; }
   .collant { display: none !important; } .pied .dans { padding-bottom: 40px; }
