@@ -228,7 +228,7 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 @media (max-width: 1080px), (pointer: coarse) {
   html { scroll-snap-type: y mandatory; }
   .ouverture, .carte, .nuit, .refuge, .fin { scroll-snap-align: start; }   /* la demande et le pied : une seule zone, qui défile librement */
-  .pied { scroll-snap-align: end; }
+  html.libre { scroll-snap-type: none; }   /* dans la demande : un défilement ordinaire, jusqu'en bas */
   .ouverture { scroll-margin-top: 60px; }   /* le premier écran : l'en-tête (qui reste collé en haut) et l'ouverture ensemble */
   .carte { scroll-snap-stop: always; }
   .tete .dans { height: 60px; gap: 12px; }
@@ -466,6 +466,10 @@ if ('IntersectionObserver' in window) {
   // La première boucle est prête dès l'ouverture de la page sur téléphone : elle part au premier glissé.
   if (immersif.matches && fiches[0]) charger(fiches[0]);
 }
+// Dans la demande (plus haute que l'écran), le défilement est ordinaire ; il se pose de nouveau quand on remonte vers les gestes.
+{ const fin = document.querySelector('.fin'); let libre = null;
+  const voir = () => { const l = fin.getBoundingClientRect().top < innerHeight * 0.5; if (l !== libre) { libre = l; document.documentElement.classList.toggle('libre', l); } };
+  if (fin) { addEventListener('scroll', voir, { passive: true }); addEventListener('resize', voir); voir(); } }
 // Le pays, puis la province ou l'État (ou le nom d'un autre pays).
 const pays = document.getElementById('pays'), region = document.getElementById('region'), autrePays = document.getElementById('autre-pays'), blocRegion = document.getElementById('bloc-region');
 function poserRegion() {
