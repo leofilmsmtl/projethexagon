@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projet Hexagon</title>
+<meta name="description" content="Un jeu de territoire qui se joue dehors, à pied. Ta carte se dévoile là où tu passes. Les hexagones que tu prends, d’autres joueurs peuvent venir te les voler.">
+
+<meta name="theme-color" content="#FBF5E9">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cpath%20fill%3D'%237C62D9'%20d%3D'M20%203.6c1.5%200%202.9.4%204.2%201.1l8.4%204.9a8.4%208.4%200%200%201%204.2%207.3v6.2c0%203-1.6%205.800-4.2%207.300l-8.4%204.900a8.400%208.400%200%200%201-8.400%200l-8.400-4.900a8.400%208.400%200%200%201-4.200-7.300v-6.200c0-3%201.600-5.800%204.200-7.300l8.400-4.900A8.400%208.400%200%200%201%2020%203.600Z'%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" href="accueil/accueil-v3-icone.png">
+<link rel="canonical" href="https://projethexagon.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://projethexagon.com/">
+<meta property="og:title" content="Projet Hexagon">
+<meta property="og:description" content="Ta ville, un hexagone à la fois. Un jeu de territoire qui se joue dehors, à pied.">
+<meta property="og:image" content="https://projethexagon.com/accueil/accueil-v3-partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root { --papier: #FBF5E9; --champ: #FFFCF6; --encre: #2B2622; --doux: #6E655C; --trait: rgba(43, 38, 34, 0.14); --lavande: #7C62D9; --alerte: #8A3B1F;
+  --nuit: #171A2B; --nuit-2: #20243A; --clair: #F4EDE1; --clair-doux: #B9B4C4;
+  --sable: #F5E3B8; --vert: #D3E5C2; --lilas: #DED3F1; --corail: #FBD5BF;
+  --titre: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
+  --texte: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --large: 1240px; --gout: clamp(16px, 4vw, 40px); --courbe: cubic-bezier(0.2, 0.7, 0.2, 1); }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--papier); color: var(--encre); font: 500 17px/1.55 var(--texte); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+.lu { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dans { width: min(100% - 2 * var(--gout), var(--large)); margin-inline: auto; }
+:focus-visible { outline: 2.5px solid var(--lavande); outline-offset: 3px; border-radius: 10px; }
+[hidden] { display: none !important; }
+
+/* La note de maquette : hors de la page, sobre, grise. */
+.note-maquette { padding: 6px var(--gout); background: #EDEAE4; color: #55504A; font: 500 12.5px/1.6 system-ui, "Segoe UI", sans-serif; border-bottom: 1px solid #D6D1C8; }
+.provisoire { position: absolute; z-index: 2; left: 8px; top: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(237, 234, 228, 0.92); color: #55504A; font: 600 11.5px/1.5 system-ui, "Segoe UI", sans-serif; pointer-events: none; }
+
+/* L'en-tête : reste en haut, papier translucide. */
+.tete { position: sticky; top: 0; z-index: 20; background: rgba(251, 245, 233, 0.86); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color 200ms ease; }
+.tete.descendu { border-bottom-color: var(--trait); }
+.tete .dans { display: flex; align-items: center; gap: 28px; height: 68px; }
+.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; }
+.marque svg { width: 30px; height: 30px; flex: none; }
+.marque path { fill: var(--lavande); }
+.marque span { font: 600 21px/1 var(--titre); letter-spacing: 0.005em; white-space: nowrap; }
+.nav { display: flex; gap: 26px; }
+.nav a { text-decoration: none; font: 600 15px/1 var(--texte); color: var(--doux); padding: 10px 0; transition: color 150ms ease; }
+.nav a:hover { color: var(--encre); }
+.langue { height: 40px; min-width: 46px; padding: 0 12px; border: 1px solid var(--trait); border-radius: 999px; background: transparent; color: var(--encre); font: 700 13.5px/1 var(--texte); letter-spacing: 0.05em; cursor: pointer; transition: border-color 150ms ease; }
+.langue:hover { border-color: var(--encre); }
+
+/* Les boutons. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--encre); color: var(--papier);
+  font: 650 17px/1.2 var(--texte); text-decoration: none; text-align: center; cursor: pointer; transition: transform 180ms var(--courbe), background-color 180ms ease; }
+.btn:hover { transform: translateY(-2px); background: #000; }
+.btn:active { transform: translateY(0); }
+.btn.petit { min-height: 42px; padding: 0 18px; font-size: 15px; }
+.btn.fil { background: transparent; color: var(--encre); box-shadow: inset 0 0 0 1.5px var(--trait); }
+.btn.fil:hover { background: transparent; box-shadow: inset 0 0 0 1.5px var(--encre); }
+.btn.fil svg { width: 16px; height: 16px; }
+.btn.clair { background: var(--clair); color: var(--nuit); } .btn.clair:hover { background: #fff; }
+
+/* L'ouverture : le titre en grand, l'appel, puis la photo du jeu, entière, en 16:9. */
+.ouverture { padding: clamp(28px, 4.2vw, 60px) 0 0; text-align: center; }
+.puce { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 7px 14px; border: 1px solid var(--trait); border-radius: 999px; font: 600 13.5px/1 var(--texte); color: var(--doux); }
+.puce::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lavande); }
+.ouverture h1 { margin: 0 auto; max-width: 15ch; font: 600 clamp(42px, 6vw, 88px)/1 var(--titre); letter-spacing: -0.022em; text-wrap: balance; }
+.ouverture .ligne { margin: clamp(18px, 2.2vw, 28px) auto 0; max-width: 56ch; font: 500 clamp(17px, 1.45vw, 21px)/1.5 var(--texte); color: var(--doux); text-wrap: pretty; }
+.appels { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(22px, 2.6vw, 34px); }
+.heros { position: relative; margin: clamp(28px, 3.4vw, 48px) auto 0; aspect-ratio: 16 / 9; border-radius: clamp(16px, 2.2vw, 30px); overflow: hidden; background: var(--nuit);
+  box-shadow: 0 0 0 1px var(--trait), 0 40px 80px -48px rgba(23, 26, 43, 0.55); }
+.heros img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Les quatre gestes : quatre cartes aux lavis de la carte, décalées une sur deux. */
+.section { padding: clamp(72px, 10vw, 148px) 0 0; } .nuit { scroll-margin-top: 60px; }
+.section h2 { margin: 0; font: 600 clamp(30px, 4vw, 56px)/1.04 var(--titre); letter-spacing: -0.015em; text-wrap: balance; }
+.cartes { list-style: none; margin: clamp(28px, 4vw, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.6vw, 22px); align-items: start; }
+.carte { position: relative; display: flex; flex-direction: column; border-radius: 28px; padding: 24px 22px 22px; overflow: hidden; min-height: 100%; }
+.carte:nth-child(even) { margin-top: 56px; }
+.carte.sable { background: var(--sable); } .carte.vert { background: var(--vert); } .carte.lilas { background: var(--lilas); } .carte.corail { background: var(--corail); }
+.num { font: 700 13px/1 var(--texte); letter-spacing: 0.08em; opacity: 0.55; }
+.carte h3 { margin: 12px 0 22px; font: 600 clamp(20px, 1.75vw, 25px)/1.18 var(--titre); text-wrap: balance; min-height: 3.6em; }
+.tel { position: relative; margin: auto 0 0; aspect-ratio: 390 / 844; border-radius: 22px; overflow: hidden; background: var(--nuit); box-shadow: 0 0 0 1px rgba(43, 38, 34, 0.16), 0 22px 40px -28px rgba(43, 38, 34, 0.55); }
+.tel img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; transition: transform 700ms var(--courbe); }
+.carte:hover .tel img { transform: scale(1.035); }
+/* La boucle d'un geste (Julien, 4 décembre : « des mini vidéos en boucle ») : l'image fixe tout de suite, la vidéo du même nom
+   (accueil/accueil-v3-<plan>.mp4) par-dessus dès qu'elle joue ; absente ou mouvement réduit : l'image reste. */
+.tel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 300ms ease; }
+.tel.joue video { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tel video { display: none; } }
+
+/* Les merveilles : la nuit du brouillard, en aplat. */
+.nuit { margin-top: clamp(72px, 10vw, 148px); padding: clamp(64px, 8vw, 120px) 0; background: var(--nuit); color: var(--clair); }
+.nuit .grille { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.nuit h2 { margin: 0; font: 600 clamp(32px, 4.4vw, 62px)/1.02 var(--titre); letter-spacing: -0.015em; text-wrap: balance; }
+/* Quatre photos carrées (Julien, 4 décembre 2026) : le titre au-dessus, les photos sur toute la largeur, pour qu'on les voie. */
+.nuit .grille.large { grid-template-columns: 1fr; gap: clamp(28px, 4vw, 56px); }
+.nuit .tel { margin: 0; aspect-ratio: 390 / 844; border-radius: 26px; box-shadow: 0 0 0 1px rgba(244, 237, 225, 0.16); background: var(--nuit-2); }
+.vignettes { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.2vw, 18px); } .vignettes.peu { grid-template-columns: repeat(2, 1fr); max-width: 560px; }
+.vignettes figure { position: relative; margin: 0; aspect-ratio: 1 / 1; border-radius: 20px; overflow: hidden; background: var(--nuit-2); box-shadow: 0 0 0 1px rgba(244, 237, 225, 0.16); }
+.vignettes figure:nth-child(even) { transform: translateY(28px); }
+.vignettes img { width: 100%; height: 100%; object-fit: cover; }
+
+/* La bêta : le titre à gauche, la fiche à droite. */
+.beta .grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: clamp(28px, 6vw, 96px); align-items: center; }
+/* Le classement (4 décembre 2026) : le texte à gauche, l'écran du jeu à droite ; la phrase sous un titre de section. */
+.rang .grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: clamp(28px, 6vw, 96px); align-items: center; }
+.rang h2, .refuge h2 { margin: 0; } .rang .tel { margin: 0; width: 100%; }
+.rang .sous, .refuge .sous { margin: 18px 0 0; max-width: 46ch; color: var(--doux); font-size: clamp(17px, 1.3vw, 19px); }
+.beta .petit-texte { margin: 18px 0 0; color: var(--doux); font-size: 16px; }
+.fiche { padding: clamp(22px, 2.6vw, 34px); border-radius: 28px; background: var(--champ); box-shadow: 0 0 0 1px var(--trait), 0 30px 60px -44px rgba(43, 38, 34, 0.4); scroll-margin-top: 96px; }
+.lbl { display: block; margin: 0 2px 8px; font: 650 15px/1.3 var(--texte); }
+.fiche input[type="email"] { width: 100%; height: 54px; padding: 0 16px; border: 1.5px solid var(--trait); border-radius: 14px; background: #fff; color: var(--encre); font: 500 17px/1 var(--texte); outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.fiche input[type="email"]:focus { border-color: var(--lavande); box-shadow: 0 0 0 4px rgba(124, 98, 217, 0.16); }
+.fiche input.invalide { border-color: var(--alerte); }
+.coche { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 6px; font: 600 16px/1.4 var(--texte); cursor: pointer; }
+.coche input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--encre); cursor: pointer; }
+.erreur { margin: 6px 2px 0; color: var(--alerte); font: 700 14px/1.3 var(--texte); } .erreur:empty { display: none; }
+.legal { margin: 14px 2px 18px; color: var(--doux); font: 500 14px/1.5 var(--texte); }
+.legal a { color: var(--encre); text-underline-offset: 3px; }
+.fiche .btn { width: 100%; }
+.fiche .note { margin: 12px 2px 0; color: var(--doux); font: 500 13.5px/1.4 var(--texte); }
+.merci p { margin: 0; font: 600 22px/1.35 var(--titre); }
+
+/* Le pied. */
+.pied { margin-top: clamp(72px, 10vw, 140px); border-top: 1px solid var(--trait); }
+.pied .dans { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 28px 0 40px; font: 600 15px/1.4 var(--texte); }
+.pied a:not(.marque) { color: var(--doux); text-decoration: none; padding: 8px 0; } .pied a:not(.marque):hover { color: var(--encre); }
+.pied .societe { color: var(--doux); font-weight: 500; }
+
+/* Téléphone : l'appel reste collé en bas (caché quand la fiche est à l'écran). */
+.collant { display: none; }
+
+/* L'entrée à l'écran : un léger glissé, une seule fois. Sans script ou en mouvement réduit : tout est là d'emblée. */
+.js .rev { opacity: 0; transform: translateY(22px); transition: opacity 700ms var(--courbe), transform 700ms var(--courbe); transition-delay: calc(var(--i, 0) * 70ms); }
+.js .rev.vu { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .js .rev { opacity: 1; transform: none; transition: none; } .btn, .tel img { transition: none; } .carte:hover .tel img, .btn:hover { transform: none; } }
+
+@media (max-width: 1080px) {
+  .cartes { grid-template-columns: repeat(2, 1fr); } .carte h3 { min-height: 0; }
+  .nuit .grille { grid-template-columns: 1fr; } .vignettes { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  body { font-size: 16.5px; }
+  .nav, .tete .btn { display: none; }
+  .tete .dans { height: 60px; gap: 12px; }
+  .appels .btn { width: 100%; } .appels .fil { display: none; }
+  .ouverture { text-align: left; } .ouverture h1 { margin: 0; } .ouverture .ligne { margin-left: 0; }
+  .cartes { grid-template-columns: 1fr; } .carte:nth-child(even) { margin-top: 0; }
+  .carte { padding: 22px 20px 22px; } .carte h3 { margin-bottom: 18px; font-size: 23px; } .tel { margin-inline: 14%; }
+  .nuit .grille { grid-template-columns: 1fr; } .nuit .tel { width: min(76%, 320px); margin-inline: auto; }
+  .vignettes figure:nth-child(even) { transform: none; }
+  .beta .grille { grid-template-columns: 1fr; }
+  .pied .dans { padding-bottom: 104px; } .pied .marque { flex-basis: 100%; }
+  .collant { display: block; position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(251, 245, 233, 0.92);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--trait); transition: transform 250ms var(--courbe); }
+  .collant .btn { width: 100%; }
+  .collant.cache { transform: translateY(110%); }
+}
+/* ===== V5 · l'aquarelle : le même squelette, habillé comme la carte du jeu ===== */
+body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'g'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'3'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.42%20%200%200%200%200%200.36%20%200%200%200%200%200.3%20%200%200%200%200.09%200'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'220'%20height%3D'220'%20filter%3D'url(%23g)'%2F%3E%3C%2Fsvg%3E"); }
+.tete { background: rgba(251, 245, 233, 0.82); }
+/* Trois lavis très pâles derrière le titre : les couleurs des cases, posées à l'eau. */
+.ouverture { position: relative; }
+.ouverture::before { content: ''; position: absolute; z-index: 0; left: 0; right: 0; top: -68px; height: min(78vw, 760px); pointer-events: none;
+  background: radial-gradient(46% 44% at 50% 24%, rgba(222, 211, 241, 0.75), transparent 72%), radial-gradient(34% 36% at 86% 34%, rgba(251, 213, 191, 0.6), transparent 72%), radial-gradient(34% 38% at 12% 40%, rgba(211, 229, 194, 0.6), transparent 72%), radial-gradient(30% 30% at 70% 4%, rgba(245, 227, 184, 0.6), transparent 72%); }
+.ouverture .dans { position: relative; z-index: 1; }
+.ouverture h1 { font-weight: 600; }
+.puce { background: rgba(255, 252, 246, 0.7); }
+/* La photo du jeu : son bord est celui d'un lavis, pas d'un écran. */
+.heros { border-radius: 30px; box-shadow: none; -webkit-mask-box-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 44px stretch; mask-border: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 44px stretch; }
+/* Les fiches : un lavis par geste, le pigment au bord, le grain du papier dessous. */
+.carte { -webkit-mask-box-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 40px stretch; mask-border: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 40px stretch; isolation: isolate; padding: 30px 26px 28px; }
+.carte::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'360'%20height%3D'360'%3E%3Cfilter%20id%3D'p'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.012%200.02'%20numOctaves%3D'3'%20seed%3D'5'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.17%20%200%200%200%200%200.15%20%200%200%200%200%200.13%20%200%200%200%200.5%20-0.17'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'360'%20height%3D'360'%20filter%3D'url(%23p)'%2F%3E%3C%2Fsvg%3E"); mix-blend-mode: multiply; opacity: 0.55; }
+.carte::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; box-shadow: inset 0 0 0 3px var(--rive), inset 0 0 34px var(--rive); border-radius: 44px; }
+.carte.sable { --rive: rgba(196, 150, 60, 0.22); background: #F7E6BC; } .carte.vert { --rive: rgba(96, 148, 82, 0.22); background: #D6E8C6; }
+.carte.lilas { --rive: rgba(124, 98, 217, 0.2); background: #E1D7F3; } .carte.corail { --rive: rgba(214, 120, 84, 0.22); background: #FCD8C3; }
+.mots { display: flex; flex-direction: column; }
+.detail { margin: -10px 0 22px; color: var(--doux); font: 500 15.5px/1.45 var(--texte); min-height: 4.4em; }
+.carte h3 { min-height: 2.4em; }
+.fil { display: none; }
+.num { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-width: 38px; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255, 252, 246, 0.6); opacity: 1; color: var(--doux); }
+.tel { border-radius: 24px; box-shadow: 0 0 0 1px rgba(43, 38, 34, 0.14), 0 24px 44px -30px rgba(43, 38, 34, 0.6); }
+/* La nuit du brouillard : ses étoiles, et un bord qui ondule contre le papier. */
+.nuit { position: relative; padding: clamp(84px, 10vw, 150px) 0;
+  background-color: var(--nuit);
+  background-image: radial-gradient(1.4px 1.4px at 8% 22%, rgba(244, 237, 225, 0.8) 50%, transparent 52%), radial-gradient(1px 1px at 19% 68%, rgba(244, 237, 225, 0.6) 50%, transparent 52%), radial-gradient(1.6px 1.6px at 31% 14%, rgba(244, 237, 225, 0.7) 50%, transparent 52%), radial-gradient(1px 1px at 44% 82%, rgba(244, 237, 225, 0.55) 50%, transparent 52%), radial-gradient(1.2px 1.2px at 57% 30%, rgba(244, 237, 225, 0.7) 50%, transparent 52%), radial-gradient(1px 1px at 66% 74%, rgba(244, 237, 225, 0.5) 50%, transparent 52%), radial-gradient(1.6px 1.6px at 78% 18%, rgba(244, 237, 225, 0.75) 50%, transparent 52%), radial-gradient(1px 1px at 88% 60%, rgba(244, 237, 225, 0.6) 50%, transparent 52%), radial-gradient(1.2px 1.2px at 95% 36%, rgba(244, 237, 225, 0.65) 50%, transparent 52%); }
+.nuit::before, .nuit::after { content: ''; position: absolute; left: 0; right: 0; height: clamp(18px, 3vw, 40px); background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'1200'%20height%3D'40'%20viewBox%3D'0%200%201200%2040'%20preserveAspectRatio%3D'none'%3E%3Cpath%20fill%3D'%23FBF5E9'%20d%3D'M0%200h1200v14c-60%2010-120%2018-200%2012s-130-16-210-10-120%2020-200%2018-140-22-230-18-150%2022-220%2016S60%2012%200%2020Z'%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat; pointer-events: none; }
+.nuit::before { top: -1px; } .nuit::after { bottom: -1px; transform: scale(-1, -1); }
+.vignettes figure { border-radius: 26px; box-shadow: none; -webkit-mask-box-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 34px stretch; mask-border: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'300'%20height%3D'300'%20viewBox%3D'0%200%20300%20300'%3E%3Cfilter%20id%3D'f'%20x%3D'-10%25'%20y%3D'-10%25'%20width%3D'120%25'%20height%3D'120%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.021'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeDisplacementMap%20in%3D'SourceGraphic'%20scale%3D'13'%2F%3E%3C%2Ffilter%3E%3Crect%20x%3D'10'%20y%3D'10'%20width%3D'280'%20height%3D'280'%20rx%3D'40'%20fill%3D'white'%20filter%3D'url(%23f)'%2F%3E%3C%2Fsvg%3E") 60 fill / 34px stretch; }
+/* La demande : une feuille de papier, ses champs à l'encre claire. */
+.beta { position: relative; }
+.beta::before { content: ''; position: absolute; z-index: 0; inset: 12% 0 -6% 0; pointer-events: none; background: radial-gradient(40% 46% at 80% 50%, rgba(222, 211, 241, 0.55), transparent 72%), radial-gradient(36% 40% at 16% 60%, rgba(245, 227, 184, 0.5), transparent 72%); }
+.beta .grille { position: relative; z-index: 1; align-items: start; }
+.beta .sous { margin: 18px 0 0; max-width: 44ch; color: var(--doux); font-size: clamp(17px, 1.3vw, 19px); }
+.etapes { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; counter-reset: e; }
+.etapes li { counter-increment: e; display: flex; align-items: baseline; gap: 14px; font: 600 17px/1.4 var(--texte); }
+.etapes li::before { content: counter(e); flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--lilas); font: 700 14px/1 var(--texte); transform: translateY(2px); }
+.etapes li:nth-child(2)::before { background: var(--sable); } .etapes li:nth-child(3)::before { background: var(--vert); }
+.fiche { border-radius: 30px; background: var(--champ) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'220'%20height%3D'220'%3E%3Cfilter%20id%3D'g'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'2'%20seed%3D'3'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%200.42%20%200%200%200%200%200.36%20%200%200%200%200%200.3%20%200%200%200%200.09%200'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'220'%20height%3D'220'%20filter%3D'url(%23g)'%2F%3E%3C%2Fsvg%3E"); }
+.fiche form > label, .fiche form > fieldset { display: block; margin-top: 18px; } .fiche form > label:first-child { margin-top: 0; } .fiche form > label.coche { display: flex; }
+.aide { display: block; margin: 6px 2px 0; color: var(--doux); font: 500 13.5px/1.45 var(--texte); }
+.fiche input[type="text"], .fiche textarea { width: 100%; padding: 14px 16px; border: 1.5px solid var(--trait); border-radius: 14px; background: #fff; color: var(--encre); font: 500 17px/1.45 var(--texte); outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.fiche input[type="text"] { height: 54px; padding: 0 16px; }
+.fiche select { width: 100%; height: 54px; padding: 0 40px 0 16px; border: 1.5px solid var(--trait); border-radius: 14px; background: #fff url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'16'%20height%3D'16'%20viewBox%3D'0%200%2016%2016'%3E%3Cpath%20d%3D'M3.5%206%208%2010.500%2012.500%206'%20fill%3D'none'%20stroke%3D'%232B2622'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E") right 14px center / 16px no-repeat; color: var(--encre); font: 500 17px/1 var(--texte); -webkit-appearance: none; appearance: none; outline: none; cursor: pointer; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.fiche select:focus { border-color: var(--lavande); box-shadow: 0 0 0 4px rgba(124, 98, 217, 0.16); }
+.fiche textarea { min-height: 124px; resize: vertical; }
+.fiche input[type="text"]:focus, .fiche textarea:focus { border-color: var(--lavande); box-shadow: 0 0 0 4px rgba(124, 98, 217, 0.16); }
+.fiche fieldset { border: 0; padding: 0; min-width: 0; } .fiche legend { padding: 0; }
+.choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choix label { position: relative; margin: 0; display: flex; align-items: center; justify-content: center; height: 54px; border: 1.5px solid var(--trait); border-radius: 14px; background: #fff; font: 650 16.5px/1 var(--texte); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; }
+.choix input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.choix label:has(input:checked) { border-color: var(--encre); background: var(--lilas); }
+.choix label:has(input:focus-visible) { outline: 2.5px solid var(--lavande); outline-offset: 3px; }
+.compte { float: right; margin: 6px 2px 0; color: var(--doux); font: 500 13px/1.4 var(--texte); font-variant-numeric: tabular-nums; }
+.refuge .heros { margin-top: clamp(24px, 3.4vw, 48px); }
+/* La collection, en écussons du jeu : deux rangées décalées comme des alvéoles ; deux places encore à trouver. */
+.ruche { --c: clamp(62px, 8.2vw, 104px); margin: clamp(22px, 3vw, 40px) auto 0; width: max-content; max-width: 100%; padding-right: calc((var(--c) + 8px) / 2); box-sizing: border-box; }
+.ruche .rg { display: flex; gap: 8px; } .ruche .rg + .rg { margin-top: calc(var(--c) * -0.2); transform: translateX(calc((var(--c) + 8px) / 2)); }
+/* Chaque écusson : un hexagone aux coins arrondis et un trait d'encre fin, comme sur le Refuge. */
+.ruche .ec { flex: none; display: block; width: var(--c); height: calc(var(--c) * 300 / 261); overflow: visible; } .ruche .ec text { font-family: var(--titre); }
+.legende { margin: 14px auto 0; text-align: center; color: var(--doux); font-size: clamp(15px, 1.2vw, 17px); }
+.pied .credit { flex-basis: 100%; color: var(--doux); font: 500 13px/1.5 var(--texte); }
+@media (max-width: 760px) { .carte { padding: 26px 22px 24px; } .ouverture::before { height: 620px; } }
+/* ===== Téléphone et tablette : une section par écran (Julien, 4 décembre 2026 : « si tu es sur un iPhone plein écran […] tu
+   swipes down, puis tu passes d'un à l'autre […] ça te cadre ton image sur la prochaine section […] super adaptatif à tous
+   les appareils […] j'ai enregistré mes vidéos pour un format iPhone, puis là, elles sont toutes rognées droite-gauche »).
+   Chaque geste prend tout l'écran, sur son lavis ; sa boucle est montrée ENTIÈRE, à la forme du téléphone, jamais rognée :
+   sa hauteur est celle de l'écran moins le texte, sa largeur suit. Le défilement se pose sur chaque section. L'ordinateur
+   (souris, grand écran) garde ses quatre fiches côte à côte. ===== */
+.tete .court { display: none; }
+.js .ouverture .rev { opacity: 1; transform: none; transition: none; animation: entree 700ms var(--courbe) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes entree { from { opacity: 0; transform: translateY(22px); } }
+@media (prefers-reduced-motion: reduce) { .js .ouverture .rev { animation: none; } }
+@media (max-width: 1080px), (pointer: coarse) {
+  html { scroll-snap-type: y mandatory; }
+  .ouverture, .carte, .nuit, .refuge, .rang, .fin { scroll-snap-align: start; }   /* la demande et le pied : une seule zone, qui défile librement */
+  html.libre { scroll-snap-type: none; }   /* dans la demande : un défilement ordinaire, jusqu'en bas */
+  .ouverture { scroll-margin-top: 60px; }   /* le premier écran : l'en-tête (qui reste collé en haut) et l'ouverture ensemble */
+  /* Essai du 4 décembre 2026 (Julien, iPhone sous iOS 27.2 : « ça se repositionne une fois que c'est positionné ») : sans l'arrêt forcé à chaque fiche. */
+  .tete .dans { height: 60px; gap: 12px; }
+  .nav, .tete .long { display: none; } .tete .court { display: inline-flex; min-height: 40px; padding: 0 16px; }
+  .collant { display: none !important; } .pied .dans { padding-bottom: 40px; }
+  .ouverture { min-height: calc(100svh - 60px); display: flex; align-items: center; padding: 16px 0 28px; }
+  .ouverture .dans { width: min(100% - 2 * var(--gout), 760px); }
+  .section#jeu { padding: 0; }
+  #jeu > .dans { width: 100%; max-width: none; }
+  #jeu > .dans > h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cartes { display: block; margin: 0; }
+  .carte, .carte:nth-child(even) { margin: 0; }
+  .carte { height: 100svh; min-height: 520px; border-radius: 0; -webkit-mask-box-image: none; mask-border: none; padding: 82px var(--gout) 16px; text-align: center;
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: 12px; justify-items: center; }   /* le numéro, le texte (autant de lignes qu'il faut), puis la boucle dans TOUT ce qui reste */
+  .carte::after { border-radius: 0; box-shadow: inset 0 0 60px var(--rive); }
+  .mots { flex-direction: row; align-items: center; justify-content: center; gap: 10px; max-width: 100%; min-width: 0; }
+  .num { flex: none; min-width: 34px; height: 24px; padding: 0 8px; font-size: 12px; }
+  .carte h3 { min-height: 0; margin: 0; max-width: none; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(15px, 4.5vw, 22px); line-height: 1.25; }
+  .detail { display: none; }
+  /* Le fil : où l'on est dans les quatre gestes ; le trait du geste en cours avance avec sa boucle. */
+  .fil { position: fixed; z-index: 19; top: 66px; left: var(--gout); right: var(--gout); display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; opacity: 0; transition: opacity 250ms ease; pointer-events: none; }
+  .fil.montre { opacity: 1; }
+  .fil i { height: 3px; border-radius: 3px; background: rgba(43, 38, 34, 0.16); overflow: hidden; }
+  .fil i::after { content: ''; display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--encre); border-radius: 3px; }
+  /* La boucle entière : aussi haute que l'écran le permet, sa largeur en découle ; si l'écran est trop étroit, l'inverse. */
+  .carte .tel { margin: 0; aspect-ratio: 390 / 844; height: 100%; width: auto; max-width: 100%; min-height: 0; border-radius: clamp(18px, 4.6vw, 30px); }
+  .carte .tel img, .carte .tel video { object-fit: contain; background: var(--nuit); }
+  .carte:hover .tel img { transform: none; }
+  .beta { padding-top: 84px; }
+  .beta .grille { grid-template-columns: 1fr; gap: 22px; }
+  .beta .sous { margin-top: 12px; } .etapes { margin-top: 18px; gap: 8px; }
+  .fiche { padding: 20px 18px; } .fiche form > label, .fiche form > fieldset { margin-top: 14px; } .fiche textarea { min-height: 96px; }
+  .pied { margin-top: 48px; }
+  .nuit { min-height: 100svh; display: flex; align-items: center; } .nuit .grille { grid-template-columns: 1fr; width: min(100% - 2 * var(--gout), 760px); }
+  .refuge { min-height: 100svh; padding-top: 84px; box-sizing: border-box; }
+  .refuge .heros { aspect-ratio: 5 / 4; margin-top: 16px; } .ruche { --c: min(19vw, 78px); margin-top: 18px; } .legende { margin-top: 10px; }
+  .rang { min-height: 100svh; padding-top: 84px; box-sizing: border-box; display: flex; align-items: center; } .rang .grille { grid-template-columns: 1fr; gap: 18px; width: min(100% - 2 * var(--gout), 760px); }
+  .rang .tel { width: auto; height: min(62svh, 560px); margin-inline: auto; } .rang .sous, .refuge .sous { margin-top: 10px; font-size: 16px; }
+}
+@media (max-width: 699px) and (orientation: portrait) {
+  .ouverture .heros { aspect-ratio: auto; height: clamp(230px, 44svh, 460px); margin-top: 22px; }
+  .ouverture .heros picture { display: block; height: 100%; }
+  .ouverture .heros img { width: auto; height: 100%; max-width: none; object-fit: fill; aspect-ratio: 16 / 9; animation: balade 30s ease-in-out 1.2s infinite alternate both; will-change: transform; }
+  .ouverture .heros:active img { animation-play-state: paused; }
+}
+@keyframes balade { from { transform: translateX(0); } to { transform: translateX(calc(-100% + 100vw - 2 * var(--gout))); } }
+@media (prefers-reduced-motion: reduce) { .ouverture .heros img { animation: none !important; transform: translateX(calc((-100% + 100vw - 2 * var(--gout)) / 2)); } }
+/* Tablette, ou téléphone couché : le texte à gauche, la boucle entière à droite. */
+@media (min-width: 700px) and (max-width: 1080px), (pointer: coarse) and (min-width: 700px), (pointer: coarse) and (orientation: landscape) {
+  .carte { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); row-gap: 0; justify-items: start; padding-top: 74px; column-gap: clamp(24px, 6vw, 80px); align-content: center; justify-content: center; text-align: left; padding: 74px clamp(24px, 7vw, 96px) 24px; }
+  .mots { grid-column: 1; grid-row: 1 / span 2; align-self: center; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+  .carte h3 { margin: 14px 0 0; max-width: 14ch; white-space: normal; overflow: visible; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.08; }
+  .detail { display: block; margin: 16px 0 0; min-height: 0; max-width: 30ch; font-size: clamp(16px, 1.9vw, 20px); }
+  .fil { display: none; }
+  .carte .tel { grid-column: 2; grid-row: 1 / span 2; height: 100%; max-height: calc(46vw * 844 / 390); align-self: center; }
+  .beta .grille { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); }
+}
+/* Écran très bas (téléphone couché) : la fiche tient dans l'écran, la boucle prend toute la hauteur libre. */
+@media (max-height: 560px) and (max-width: 1080px), (max-height: 560px) and (pointer: coarse) {
+  .carte { min-height: 0; padding-top: 66px; padding-bottom: 10px; }
+  .carte h3 { font-size: clamp(22px, 3.6vw, 34px); }
+  .ouverture { min-height: 0; padding: 20px 0 28px; }
+}
+@media (max-width: 1080px) and (prefers-reduced-motion: reduce), (pointer: coarse) and (prefers-reduced-motion: reduce) { html { scroll-snap-type: none; } }
+</style>
+<meta name="robots" content="noindex">
+<style>
+/* Essai du 4 decembre 2026 : sur telephone, sans aucun effet couteux a peindre (grain en image repetee, bords en masque,
+   ombres floues, flou sous l en-tete), pour savoir si le recalage du defilement sur iPhone (iOS 27.2) vient de la peinture. */
+@media (max-width: 1080px), (pointer: coarse) {
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: none !important;
+    -webkit-mask-box-image: none !important; mask-border: none !important; -webkit-mask-image: none !important; mask-image: none !important; box-shadow: none !important; }
+  body, .tete, .section, .carte, .carte::before, .carte::after, .nuit, .nuit::before, .nuit::after, .refuge, .rang, .fin, .beta, .fiche, .pied, .ouverture, .ouverture::before, .ouverture::after { background-image: none !important; }
+  .tete { background-color: #FBF5E9 !important; }
+}
+</style>
+</head>
+<body id="haut">
+
+<header class="tete"><div class="dans">
+<a class="marque" href="#haut" aria-label="Projet Hexagon"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 3.6c1.5 0 2.9.4 4.2 1.1l8.4 4.9a8.4 8.4 0 0 1 4.2 7.3v6.2c0 3-1.6 5.800-4.2 7.300l-8.4 4.900a8.400 8.400 0 0 1-8.400 0l-8.400-4.900a8.400 8.400 0 0 1-4.200-7.300v-6.200c0-3 1.600-5.800 4.200-7.300l8.400-4.900A8.400 8.400 0 0 1 20 3.600Z"/></svg><span>Projet Hexagon</span></a>
+<nav class="nav" aria-label="Sections"><a href="#jeu"><span data-t="navJeu">Le jeu</span></a><a href="#merveilles"><span data-t="navMerveilles">Merveilles</span></a><a href="#beta"><span data-t="navBeta">Bêta</span></a></nav>
+<button class="langue" type="button" id="langue" aria-label="Read in English">EN</button>
+<a class="btn petit long" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a><a class="btn petit court" href="#beta"><span data-t="navBeta">Bêta</span></a>
+</div></header>
+<main>
+<section class="ouverture" aria-labelledby="t-ouverture"><div class="dans">
+<p class="puce rev"><span data-t="quebec">Fait au Québec.</span></p>
+<h1 id="t-ouverture" class="rev" style="--i:1"><span data-t="accroche">Ta ville, un hexagone à la fois.</span></h1>
+<p class="ligne rev" style="--i:2"><span data-t="ligne">Un jeu de territoire qui se joue dehors, à pied. Ta carte se dévoile là où tu passes. Les hexagones que tu prends, d’autres joueurs peuvent venir te les voler.</span></p>
+<div class="appels rev" style="--i:3"><a class="btn" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a>
+<a class="btn fil" href="#jeu"><span data-t="voir">Voir le jeu</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v10M3.500 8.500 8 13l4.500-4.500" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<figure class="heros rev" style="--i:4"><picture><source media="(min-width: 761px), (orientation: portrait)" srcset="accueil/accueil-v3-ouverture-large.webp" width="1600" height="900">
+<img src="accueil/accueil-v3-ouverture-haut.webp" width="1200" height="675" alt="Dans le jeu." data-alt="altOuverture" fetchpriority="high" decoding="async"></picture></figure>
+</div></section>
+<section class="section" id="jeu" aria-labelledby="t-jeu"><div class="dans">
+<h2 id="t-jeu" class="rev"><span data-t="comment">Comment ça se joue</span></h2>
+<ol class="cartes">
+<li class="carte sable rev" style="--i:0">
+<div class="mots"><span class="num" aria-hidden="true">01</span>
+<h3><span data-t="marche">Le brouillard se lève où tu marches</span></h3>
+<p class="detail"><span data-t="marcheD">Chaque hexagone traversé sort du brouillard et reste sur ta carte.</span></p></div>
+<figure class="tel" data-video="accueil/accueil-v3-marche.mp4" data-video-fr="accueil/accueil-v3-marche.mp4" data-video-en="accueil/accueil-v3-marche-en.mp4"><img src="accueil/accueil-v3-marche.webp" data-src-fr="accueil/accueil-v3-marche.webp" data-src-en="accueil/accueil-v3-marche-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altMarche" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
+</li>
+<li class="carte vert rev" style="--i:1">
+<div class="mots"><span class="num" aria-hidden="true">02</span>
+<h3><span data-t="recolte">Récolte des ressources en chemin</span></h3>
+<p class="detail"><span data-t="recolteD">Il faut des quartz pour prendre un hexagone. Il faut un rubis pour prendre une merveille.</span></p></div>
+<figure class="tel" data-video="accueil/accueil-v3-recolte.mp4" data-video-fr="accueil/accueil-v3-recolte.mp4" data-video-en="accueil/accueil-v3-recolte-en.mp4"><img src="accueil/accueil-v3-recolte.webp" data-src-fr="accueil/accueil-v3-recolte.webp" data-src-en="accueil/accueil-v3-recolte-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altRecolte" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
+</li>
+<li class="carte lilas rev" style="--i:2">
+<div class="mots"><span class="num" aria-hidden="true">03</span>
+<h3><span data-t="vol">Prends un hexagone ou vole-le</span></h3>
+<p class="detail"><span data-t="volD">À trois hexagones collés, ton drapeau se lève. Un autre joueur peut te les reprendre.</span></p></div>
+<figure class="tel" data-video="accueil/accueil-v3-garde.mp4" data-video-fr="accueil/accueil-v3-garde.mp4" data-video-en="accueil/accueil-v3-garde-en.mp4"><img src="accueil/accueil-v3-garde.webp" data-src-fr="accueil/accueil-v3-garde.webp" data-src-en="accueil/accueil-v3-garde-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altGarde" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
+</li>
+<li class="carte corail rev" style="--i:3">
+<div class="mots"><span class="num" aria-hidden="true">04</span>
+<h3><span data-t="prendsMerveille">Collectionne toutes les merveilles</span></h3>
+<p class="detail"><span data-t="prendsMerveilleD">Chaque merveille prise va dans ton Refuge. Chacune y a sa place.</span></p></div>
+<figure class="tel" data-video="accueil/accueil-v3-merveilles.mp4" data-video-fr="accueil/accueil-v3-merveilles.mp4" data-video-en="accueil/accueil-v3-merveilles-en.mp4"><img src="accueil/accueil-v3-merveilles.webp" data-src-fr="accueil/accueil-v3-merveilles.webp" data-src-en="accueil/accueil-v3-merveilles-en.webp" width="780" height="1688" alt="Dans le jeu." data-alt="altMerveilles" loading="lazy" decoding="async"><video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></figure>
+</li>
+</ol>
+</div></section>
+<section class="nuit" id="merveilles" aria-labelledby="t-merveilles"><div class="dans grille large">
+<h2 id="t-merveilles" class="rev"><span data-t="merveilles">Le brouillard cache des merveilles.</span></h2>
+<div class="vignettes rev" style="--i:1">
+<figure><img src="accueil/accueil-v3-merveille-1.webp" width="800" height="800" alt="Une merveille du jeu : une gare du Far West." data-alt="alt-merveille-1" loading="lazy" decoding="async"></figure>
+<figure><img src="accueil/accueil-v3-merveille-2.webp" width="800" height="800" alt="Une merveille du jeu : une piscine et son plongeoir." data-alt="alt-merveille-2" loading="lazy" decoding="async"></figure>
+<figure><img src="accueil/accueil-v3-merveille-3.webp" width="800" height="800" alt="Une merveille du jeu : un château dans les nuages." data-alt="alt-merveille-3" loading="lazy" decoding="async"></figure>
+<figure><img src="accueil/accueil-v3-merveille-4.webp" width="800" height="800" alt="Une merveille du jeu : un paquebot qui sombre." data-alt="alt-merveille-4" loading="lazy" decoding="async"></figure>
+</div>
+</div></section>
+<section class="section refuge" id="refuge" aria-labelledby="t-refuge"><div class="dans">
+<h2 id="t-refuge" class="rev"><span data-t="refuge">Remplis ton Refuge, une merveille à la fois.</span></h2>
+<p class="sous rev"><span data-t="refugeD">Les merveilles sont en nombre limité. Le but : les trouver toutes.</span></p>
+<figure class="heros rev" style="--i:1"><img src="accueil/accueil-v3-refuge.webp" width="1600" height="900" alt="Dans le jeu : le Refuge, avec les merveilles trouvées jusqu’ici." data-alt="altRefuge" loading="lazy" decoding="async"></figure>
+<div class="ruche rev" style="--i:2" aria-hidden="true"><div class="rg"><svg class="ec" viewBox="0 0 261 300" aria-hidden="true"><defs><clipPath id="ec-forme"><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z"/></clipPath></defs><image href="accueil/accueil-v3-ecusson-phare.webp" width="261" height="300" clip-path="url(#ec-forme)"/><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z" fill="none" stroke="#2B2622" stroke-opacity="0.82" stroke-width="4.5" stroke-linejoin="round"/></svg><svg class="ec" viewBox="0 0 261 300" aria-hidden="true"><image href="accueil/accueil-v3-ecusson-sable.webp" width="261" height="300" clip-path="url(#ec-forme)"/><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z" fill="none" stroke="#2B2622" stroke-opacity="0.82" stroke-width="4.5" stroke-linejoin="round"/></svg><svg class="ec" viewBox="0 0 261 300" aria-hidden="true"><image href="accueil/accueil-v3-ecusson-glacier.webp" width="261" height="300" clip-path="url(#ec-forme)"/><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z" fill="none" stroke="#2B2622" stroke-opacity="0.82" stroke-width="4.5" stroke-linejoin="round"/></svg><svg class="ec" viewBox="0 0 261 300" aria-hidden="true"><image href="accueil/accueil-v3-ecusson-fusee.webp" width="261" height="300" clip-path="url(#ec-forme)"/><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z" fill="none" stroke="#2B2622" stroke-opacity="0.82" stroke-width="4.5" stroke-linejoin="round"/></svg></div><div class="rg"><svg class="ec" viewBox="0 0 261 300" aria-hidden="true"><image href="accueil/accueil-v3-ecusson-soucoupe.webp" width="261" height="300" clip-path="url(#ec-forme)"/><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z" fill="none" stroke="#2B2622" stroke-opacity="0.82" stroke-width="4.5" stroke-linejoin="round"/></svg><svg class="ec" viewBox="0 0 261 300" aria-hidden="true"><image href="accueil/accueil-v3-ecusson-menhirs.webp" width="261" height="300" clip-path="url(#ec-forme)"/><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z" fill="none" stroke="#2B2622" stroke-opacity="0.82" stroke-width="4.5" stroke-linejoin="round"/></svg><svg class="ec" viewBox="0 0 261 300" aria-hidden="true"><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z" fill="#EFE7D8"/><text x="130.5" y="154" text-anchor="middle" dominant-baseline="central" font-size="92" font-weight="600" fill="#8A8177">?</text><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z" fill="none" stroke="#2B2622" stroke-opacity="0.82" stroke-width="4.5" stroke-linejoin="round"/></svg><svg class="ec" viewBox="0 0 261 300" aria-hidden="true"><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z" fill="#EFE7D8"/><text x="130.5" y="154" text-anchor="middle" dominant-baseline="central" font-size="92" font-weight="600" fill="#8A8177">?</text><path d="M113.2 13.4 Q130.5 3.4 147.8 13.4 L240.7 66.8 Q258.0 76.7 258.0 96.7 L258.0 203.3 Q258.0 223.3 240.7 233.2 L147.8 286.6 Q130.5 296.6 113.2 286.6 L20.3 233.2 Q3.0 223.3 3.0 203.3 L3.0 96.7 Q3.0 76.7 20.3 66.8 Z" fill="none" stroke="#2B2622" stroke-opacity="0.82" stroke-width="4.5" stroke-linejoin="round"/></svg></div></div>
+<p class="legende rev" style="--i:2"><span data-t="refugeEcussons">Chaque merveille trouvée y laisse son écusson.</span></p>
+</div></section>
+<section class="section rang" id="classement" aria-labelledby="t-classement"><div class="dans grille">
+<div class="rev"><h2 id="t-classement"><span data-t="classement">Regarde où tu te classes.</span></h2>
+<p class="sous"><span data-t="classementD">Le classement compte les hexagones de chaque joueur : ce mois-ci ou depuis toujours, dans le monde ou entre amis.</span></p></div>
+<figure class="tel rev" style="--i:1"><img src="accueil/accueil-v3-classement.webp" data-src-fr="accueil/accueil-v3-classement.webp" data-src-en="accueil/accueil-v3-classement-en.webp" width="780" height="1688" alt="Dans le jeu : la page du classement, avec les hexagones possédés par chaque joueur ce mois-ci." data-alt="altClassement" loading="lazy" decoding="async"></figure>
+</div></section>
+<div class="fin"><section class="section beta" id="beta" aria-labelledby="t-beta"><div class="dans grille">
+<div class="rev"><h2 id="t-beta"><span data-t="formT">Deviens bêta-testeur.</span></h2>
+<p class="sous"><span data-t="formS">La bêta est fermée pour l’instant. Chaque demande est lue avant qu’une invitation parte par courriel.</span></p>
+<ol class="etapes"><li><span data-t="etape1">Envoie ta demande.</span></li><li><span data-t="etape2">Elle est lue.</span></li><li><span data-t="etape3">Si elle est retenue, l’invitation arrive par courriel.</span></li></ol></div>
+<div class="fiche rev" style="--i:1" id="fiche">
+<form id="form" novalidate>
+<label><span class="lbl"><span data-t="champ">Ton courriel</span></span>
+<input type="email" name="courriel" id="courriel" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="aide-courriel err-courriel">
+<span class="aide" id="aide-courriel"><span data-t="champAide">Utilise celui de ton compte Apple ou Google, c’est là que l’invitation est envoyée.</span></span></label>
+<p class="erreur" id="err-courriel" role="alert"></p>
+<fieldset aria-describedby="err-tel"><legend class="lbl"><span data-t="tel">Ton téléphone</span></legend>
+<div class="choix"><label><input type="radio" name="tel" value="iphone">iPhone</label><label><input type="radio" name="tel" value="android">Android</label></div></fieldset>
+<p class="erreur" id="err-tel" role="alert"></p>
+<label><span class="lbl"><span data-t="pays">Ton pays</span></span>
+<select name="pays" id="pays" autocomplete="country" aria-describedby="err-pays"><option value="" data-t="paysChoisir">Choisir</option><option value="CA" data-t="paysCA">Canada</option><option value="US" data-t="paysUS">États-Unis</option><option value="autre" data-t="paysAutre">Un autre pays</option></select></label>
+<label id="bloc-region" hidden><span class="lbl" id="lbl-region"></span>
+<select name="region" id="region" autocomplete="address-level1"></select>
+<input type="text" name="autrePays" id="autre-pays" autocomplete="country-name" maxlength="60" hidden></label>
+<p class="erreur" id="err-pays" role="alert"></p>
+<label><span class="lbl"><span data-t="ville">Ta ville (facultatif)</span></span>
+<input type="text" name="ville" id="ville" autocomplete="address-level2" maxlength="80"></label>
+<label><span class="lbl"><span data-t="pourquoi">Pourquoi veux-tu tester le jeu ?</span></span>
+<textarea name="pourquoi" id="pourquoi" maxlength="500" aria-describedby="err-pourquoi"></textarea>
+<span class="compte" id="compte" aria-hidden="true">0 / 500</span></label>
+<p class="erreur" id="err-pourquoi" role="alert"></p>
+<label class="coche"><input type="checkbox" id="accord" aria-describedby="err-accord"><span><span data-t="accord">J’ai 14 ans ou plus et j’accepte que ma demande serve à gérer la bêta.</span></span></label>
+<p class="erreur" id="err-accord" role="alert"></p>
+<p class="legal"><span data-t="desabo">Tu peux faire effacer ta demande en tout temps.</span> <a href="https://projethexagon.com/confidentialite" data-lien="politique"><span data-t="politique">Politique de confidentialité</span></a></p>
+
+<button class="btn" type="submit"><span data-t="envoyer">Envoyer ma demande</span></button>
+<p class="note"><span data-t="envoiNote">Le bouton ouvre ton courriel, déjà rempli, adressé à contact@projethexagon.com.</span></p>
+</form>
+<div class="merci" id="merci" hidden tabindex="-1"><p><span data-t="merciPublic">Ton courriel est prêt. Envoie-le pour finir ta demande.</span></p><p class="note"><span data-t="merciAide">Rien ne s’est ouvert ? Écris à</span> <a id="lien-courriel" href="mailto:contact@projethexagon.com">contact@projethexagon.com</a>.</p></div>
+</div>
+</div></section>
+<footer class="pied"><div class="dans">
+<a class="marque" href="#haut" aria-label="Projet Hexagon"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 3.6c1.5 0 2.9.4 4.2 1.1l8.4 4.9a8.4 8.4 0 0 1 4.2 7.3v6.2c0 3-1.6 5.800-4.2 7.300l-8.4 4.900a8.400 8.400 0 0 1-8.400 0l-8.400-4.900a8.400 8.400 0 0 1-4.200-7.300v-6.200c0-3 1.600-5.800 4.200-7.300l8.400-4.900A8.400 8.400 0 0 1 20 3.600Z"/></svg><span>Projet Hexagon</span></a>
+<a href="https://projethexagon.com/confidentialite" data-lien="conf"><span data-t="conf">Confidentialité</span></a><a href="https://projethexagon.com/suppression-compte" data-lien="supp"><span data-t="supp">Supprimer ton compte</span></a><a href="mailto:contact@projethexagon.com" data-lien="contact"><span data-t="contact">Contact</span></a>
+<span class="societe"><span data-t="quebec">Fait au Québec.</span></span>
+<span class="credit"><span data-t="credit">Carte à l’aquarelle : Stamen Design, CC BY 4.0. Données © OpenStreetMap.</span></span>
+</div></footer>
+</div>
+</main>
+<div class="fil" id="fil" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="collant" id="collant"><a class="btn" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a></div>
+<script>
+const T = {"langue":{"en":"FR","fr":"EN"},"langueNom":{"en":"Lire en français","fr":"Read in English"},"navJeu":{"en":"The game","fr":"Le jeu"},"navMerveilles":{"en":"Wonders","fr":"Merveilles"},"navBeta":{"en":"Beta","fr":"Bêta"},"quebec":{"en":"Made in Québec.","fr":"Fait au Québec."},"accroche":{"en":"Your city, one hexagon at a time.","fr":"Ta ville, un hexagone à la fois."},"ligne":{"en":"A territory game you play outside, on foot. Your map uncovers wherever you walk. The hexagons you take can be stolen by other players.","fr":"Un jeu de territoire qui se joue dehors, à pied. Ta carte se dévoile là où tu passes. Les hexagones que tu prends, d’autres joueurs peuvent venir te les voler."},"appel":{"en":"Apply for the beta","fr":"Demander l’accès à la bêta"},"voir":{"en":"See the game","fr":"Voir le jeu"},"comment":{"en":"How it plays","fr":"Comment ça se joue"},"marche":{"en":"The fog lifts where you walk","fr":"Le brouillard se lève où tu marches"},"marcheD":{"en":"Every hexagon you cross comes out of the fog and stays on your map.","fr":"Chaque hexagone traversé sort du brouillard et reste sur ta carte."},"recolte":{"en":"Gather resources on your way","fr":"Récolte des ressources en chemin"},"recolteD":{"en":"It takes quartz to claim a hexagon. It takes a ruby to claim a wonder.","fr":"Il faut des quartz pour prendre un hexagone. Il faut un rubis pour prendre une merveille."},"prends":{"en":"Hold to take a hex. Three in a row raise your flag.","fr":"Appuie pour prendre une case. Trois collées lèvent ton drapeau."},"garde":{"en":"Every hex can be taken, and taken back.","fr":"Chaque case peut être prise, et reprise."},"vol":{"en":"Take a hexagon or steal one","fr":"Prends un hexagone ou vole-le"},"volD":{"en":"With three side by side, your flag goes up. Another player can take them back.","fr":"À trois hexagones collés, ton drapeau se lève. Un autre joueur peut te les reprendre."},"prendsMerveille":{"en":"Collect every wonder","fr":"Collectionne toutes les merveilles"},"prendsMerveilleD":{"en":"Every wonder you claim goes to your Realm. Each one has its place there.","fr":"Chaque merveille prise va dans ton Refuge. Chacune y a sa place."},"merveilles":{"en":"The fog hides wonders.","fr":"Le brouillard cache des merveilles."},"formT":{"en":"Become a beta tester.","fr":"Deviens bêta-testeur."},"formS":{"en":"The beta is closed for now. Every request is read before an invitation goes out by email.","fr":"La bêta est fermée pour l’instant. Chaque demande est lue avant qu’une invitation parte par courriel."},"etape1":{"en":"Send your request.","fr":"Envoie ta demande."},"etape2":{"en":"It gets read.","fr":"Elle est lue."},"etape3":{"en":"If it is accepted, the invitation arrives by email.","fr":"Si elle est retenue, l’invitation arrive par courriel."},"champ":{"en":"Your email","fr":"Ton courriel"},"champAide":{"en":"Use the one on your Apple or Google account, since the invitation is sent there.","fr":"Utilise celui de ton compte Apple ou Google, c’est là que l’invitation est envoyée."},"tel":{"en":"Your phone","fr":"Ton téléphone"},"pays":{"en":"Your country","fr":"Ton pays"},"paysChoisir":{"en":"Choose","fr":"Choisir"},"paysCA":{"en":"Canada","fr":"Canada"},"paysUS":{"en":"United States","fr":"États-Unis"},"paysAutre":{"en":"Another country","fr":"Un autre pays"},"regionCA":{"en":"Your province or territory","fr":"Ta province ou ton territoire"},"regionUS":{"en":"Your state","fr":"Ton État"},"regionAutre":{"en":"Which country?","fr":"Quel pays ?"},"ville":{"en":"Your city (optional)","fr":"Ta ville (facultatif)"},"errPays":{"en":"Choose your country, then your province or state.","fr":"Choisis ton pays, puis ta province ou ton État."},"pourquoi":{"en":"Why do you want to test the game?","fr":"Pourquoi veux-tu tester le jeu ?"},"accord":{"en":"I am 14 or older and I agree that my request is used to run the beta.","fr":"J’ai 14 ans ou plus et j’accepte que ma demande serve à gérer la bêta."},"envoyer":{"en":"Send my request","fr":"Envoyer ma demande"},"desabo":{"en":"You can have your request deleted at any time.","fr":"Tu peux faire effacer ta demande en tout temps."},"politique":{"en":"Privacy policy","fr":"Politique de confidentialité"},"errCourriel":{"en":"Enter a valid email.","fr":"Entre un courriel valide."},"errTel":{"en":"Choose your phone.","fr":"Choisis ton téléphone."},"errPourquoi":{"en":"Write a few words.","fr":"Écris quelques mots."},"errAccord":{"en":"Check the box to agree.","fr":"Coche la case pour accepter."},"refuge":{"en":"Fill your Realm, one wonder at a time.","fr":"Remplis ton Refuge, une merveille à la fois."},"refugeEcussons":{"en":"Every wonder you find leaves its badge there.","fr":"Chaque merveille trouvée y laisse son écusson."},"refugeD":{"en":"The number of wonders is limited. The goal is to find them all.","fr":"Les merveilles sont en nombre limité. Le but : les trouver toutes."},"classement":{"en":"See where you rank.","fr":"Regarde où tu te classes."},"classementD":{"en":"The ranking counts the hexagons each player owns: this month or all time, worldwide or among friends.","fr":"Le classement compte les hexagones de chaque joueur : ce mois-ci ou depuis toujours, dans le monde ou entre amis."},"altClassement":{"en":"In the game: the ranking page, with the hexagons owned by each player this month.","fr":"Dans le jeu : la page du classement, avec les hexagones possédés par chaque joueur ce mois-ci."},"altRefuge":{"en":"In the game: the Realm, with the wonders found so far.","fr":"Dans le jeu : le Refuge, avec les merveilles trouvées jusqu’ici."},"envoiNote":{"en":"The button opens your email, already filled in, addressed to contact@projethexagon.com.","fr":"Le bouton ouvre ton courriel, déjà rempli, adressé à contact@projethexagon.com."},"merciPublic":{"en":"Your email is ready. Send it to complete your request.","fr":"Ton courriel est prêt. Envoie-le pour finir ta demande."},"merciAide":{"en":"Nothing opened? Write to","fr":"Rien ne s’est ouvert ? Écris à"},"sujet":{"en":"Projet Hexagon: beta request","fr":"Projet Hexagon : demande de bêta"},"credit":{"en":"Watercolor map: Stamen Design, CC BY 4.0. Data © OpenStreetMap.","fr":"Carte à l’aquarelle : Stamen Design, CC BY 4.0. Données © OpenStreetMap."},"conf":{"en":"Privacy","fr":"Confidentialité"},"supp":{"en":"Delete your account","fr":"Supprimer ton compte"},"contact":{"en":"Contact","fr":"Contact"},"altOuverture":{"en":"In the game.","fr":"Dans le jeu."},"altMarche":{"en":"In the game.","fr":"Dans le jeu."},"altRecolte":{"en":"In the game.","fr":"Dans le jeu."},"altPrends":{"en":"In the game: the Claim hex button is held; the dragon runs around the hex and draws its border.","fr":"Dans le jeu : le bouton « Prendre l’hex » est maintenu ; le dragon court autour de la case et trace son contour."},"altGarde":{"en":"In the game.","fr":"Dans le jeu."},"altMerveilles":{"en":"In the game.","fr":"Dans le jeu."},"alt-merveille-1":{"en":"A wonder in the game: a Far West train station.","fr":"Une merveille du jeu : une gare du Far West."},"alt-merveille-2":{"en":"A wonder in the game: a pool with its diving tower.","fr":"Une merveille du jeu : une piscine et son plongeoir."},"alt-merveille-3":{"en":"A wonder in the game: a castle in the clouds.","fr":"Une merveille du jeu : un château dans les nuages."},"alt-merveille-4":{"en":"A wonder in the game: a sinking ocean liner.","fr":"Une merveille du jeu : un paquebot qui sombre."}}, LIENS = {"conf":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"politique":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"supp":{"en":"https://projethexagon.com/en/delete-account","fr":"https://projethexagon.com/suppression-compte"},"contact":{"en":"mailto:contact@projethexagon.com","fr":"mailto:contact@projethexagon.com"}}, PUBLIC = true, PROVINCES = [["Alberta","Alberta"],["Colombie-Britannique","British Columbia"],["Île-du-Prince-Édouard","Prince Edward Island"],["Manitoba","Manitoba"],["Nouveau-Brunswick","New Brunswick"],["Nouvelle-Écosse","Nova Scotia"],["Nunavut","Nunavut"],["Ontario","Ontario"],["Québec","Quebec"],["Saskatchewan","Saskatchewan"],["Terre-Neuve-et-Labrador","Newfoundland and Labrador"],["Territoires du Nord-Ouest","Northwest Territories"],["Yukon","Yukon"]], ETATS = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"];
+const SERVEUR = "", AFFICHEE = Date.now();
+let langue = 'fr';
+try { const p = new URLSearchParams(location.search).get('lang'), g = localStorage.getItem('hexagon-langue'); langue = p === 'en' || p === 'fr' ? p : g === 'en' || g === 'fr' ? g : ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en'); } catch (e) { langue = 'fr'; }
+function poser() {
+  document.documentElement.lang = langue;
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = T[el.dataset.t][langue];
+  for (const el of document.querySelectorAll('[data-alt]')) el.alt = T[el.dataset.alt][langue];
+  for (const el of document.querySelectorAll('[data-lien]')) el.href = LIENS[el.dataset.lien][langue];
+  // L'interface du jeu dans l'image et dans la boucle suit la langue, quand la version existe.
+  for (const el of document.querySelectorAll('img[data-src-en]')) { const u = langue === 'en' ? el.dataset.srcEn : el.dataset.srcFr; if (el.getAttribute('src') !== u) el.src = u; }
+  for (const f of document.querySelectorAll('.tel[data-video-fr]')) {
+    const u = (langue === 'en' && f.dataset.videoEn) || f.dataset.videoFr;
+    if (f.dataset.video === u) continue;
+    f.dataset.video = u; delete f.dataset.etat; f.classList.remove('joue');
+    const v = f.querySelector('video'); v.pause(); v.removeAttribute('src'); v.load();
+    if (window.__vue) { window.__vue.unobserve(f); window.__vue.observe(f); }
+  }
+  if (window.__poserRegion) window.__poserRegion();
+  const b = document.getElementById('langue'); b.textContent = T.langue[langue]; b.setAttribute('aria-label', T.langueNom[langue]);
+  for (const id of ['err-courriel', 'err-tel', 'err-pays', 'err-pourquoi', 'err-accord']) document.getElementById(id).textContent = '';
+}
+document.getElementById('langue').addEventListener('click', () => { langue = langue === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('hexagon-langue', langue); } catch (e) { /* sans mémoire */ } poser(); });
+poser();
+// L'en-tête prend un filet quand la page a défilé.
+const tete = document.querySelector('.tete');
+const filet = () => tete.classList.toggle('descendu', scrollY > 8);
+addEventListener('scroll', filet, { passive: true }); filet();
+// L'entrée à l'écran, une fois.
+if ('IntersectionObserver' in window) {
+  const o = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('vu'); o.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  for (const el of document.querySelectorAll('.rev')) o.observe(el);
+  const c = document.getElementById('collant');
+  new IntersectionObserver(es => { for (const e of es) c.classList.toggle('cache', e.isIntersecting); }, { threshold: 0.15 }).observe(document.getElementById('fiche'));
+} else for (const el of document.querySelectorAll('.rev')) el.classList.add('vu');
+// Les boucles. Ordinateur : chargée quand sa fiche arrive à l'écran, en pause quand elle en sort. Téléphone et tablette (une
+// section par écran) : la boucle de la section voisine est chargée d'avance et attend sur sa première image ; elle part du
+// début à l'instant où sa section est devant, et se remet au début quand on la quitte. Jamais en mouvement réduit.
+const moins = matchMedia('(prefers-reduced-motion: reduce)'), immersif = matchMedia('(max-width: 1080px), (pointer: coarse)');
+const fiches = [...document.querySelectorAll('.tel[data-video]')];
+function charger(f) {
+  if (moins.matches || f.dataset.etat === 'absente') return null;
+  const v = f.querySelector('video');
+  if (!v.getAttribute('src')) {
+    v.addEventListener('playing', () => f.classList.add('joue'));
+    v.addEventListener('loadeddata', () => { if (immersif.matches) f.classList.add('joue'); });
+    v.addEventListener('error', () => { f.dataset.etat = 'absente'; f.classList.remove('joue'); v.removeAttribute('src'); v.load(); }, { once: true });
+    v.preload = 'auto'; v.src = f.dataset.video; v.load();
+  }
+  return v;
+}
+function jouer(f) {
+  const v = charger(f); if (!v) return;
+  const p = v.play(); if (p && p.catch) p.catch(() => { if (immersif.matches) f.classList.remove('joue'); });   // lecture refusée (économie d'énergie) : l'image reste
+}
+function arreter(f, auDebut) { const v = f.querySelector('video'); if (!v || !v.getAttribute('src')) return; if (!v.paused) v.pause(); if (auDebut) { try { v.currentTime = 0; } catch (e) { /* pas encore prête */ } } }
+if ('IntersectionObserver' in window) {
+  const vue = window.__vue = new IntersectionObserver(es => {
+    for (const e of es) {
+      const f = e.target;
+      if (!immersif.matches) { (e.isIntersecting && e.intersectionRatio >= 0.35 ? jouer : arreter)(f); continue; }
+      if (e.intersectionRatio >= 0.8) { jouer(f); const k = fiches.indexOf(f); for (const d of [k + 1, k - 1]) if (fiches[d]) charger(fiches[d]); }
+      else if (e.intersectionRatio < 0.5) arreter(f, true);
+    }
+  }, { threshold: [0, 0.35, 0.5, 0.8, 1] });
+  for (const f of fiches) vue.observe(f);
+  // Le fil de progression : les gestes déjà vus sont pleins, celui en cours avance avec sa boucle.
+  const fil = document.getElementById('fil'), traits = fil ? [...fil.children] : [], gestes = fiches.filter(f => f.closest('.carte'));
+  let enCours = -1;
+  const poserFil = () => { fil.classList.toggle('montre', immersif.matches && enCours >= 0); traits.forEach((x, k) => { if (k !== enCours) x.style.setProperty('--p', k < enCours ? 1 : 0); }); };
+  gestes.forEach((f, k) => { const v = f.querySelector('video'); v.addEventListener('timeupdate', () => { if (k === enCours && v.duration) traits[k].style.setProperty('--p', Math.min(1, v.currentTime / v.duration)); }); });
+  const filVue = new IntersectionObserver(es => { for (const e of es) { const k = gestes.indexOf(e.target.querySelector('.tel')); if (e.intersectionRatio >= 0.8) enCours = k; else if (k === enCours && e.intersectionRatio < 0.5) enCours = -1; } poserFil(); }, { threshold: [0, 0.5, 0.8, 1] });
+  for (const f of gestes) filVue.observe(f.closest('.carte'));
+  // La première boucle est prête dès l'ouverture de la page sur téléphone : elle part au premier glissé.
+  if (immersif.matches && fiches[0]) charger(fiches[0]);
+}
+// Dans la demande (plus haute que l'écran), le défilement est ordinaire ; il se pose de nouveau quand on remonte vers les gestes.
+{ const fin = document.querySelector('.fin'); let libre = null;
+  const voir = () => { const l = fin.getBoundingClientRect().top < innerHeight * 0.5; if (l !== libre) { libre = l; document.documentElement.classList.toggle('libre', l); } };
+  if (fin) { addEventListener('scroll', voir, { passive: true }); addEventListener('resize', voir); voir(); } }
+// Le pays, puis la province ou l'État (ou le nom d'un autre pays).
+const pays = document.getElementById('pays'), region = document.getElementById('region'), autrePays = document.getElementById('autre-pays'), blocRegion = document.getElementById('bloc-region');
+function poserRegion() {
+  const p = pays.value, garde = region.value;
+  blocRegion.hidden = !p; region.hidden = p === 'autre' || !p; autrePays.hidden = p !== 'autre';
+  if (!p) return;
+  document.getElementById('lbl-region').textContent = T[p === 'CA' ? 'regionCA' : p === 'US' ? 'regionUS' : 'regionAutre'][langue];
+  if (p === 'autre') return;
+  const noms = p === 'CA' ? PROVINCES.map(x => [x[1], x[langue === 'fr' ? 0 : 1]]) : ETATS.map(x => [x, x]);
+  noms.sort((a, b) => a[1].localeCompare(b[1], langue));
+  region.replaceChildren(new Option(T.paysChoisir[langue], ''), ...noms.map(n => new Option(n[1], n[0])));
+  region.value = noms.some(n => n[0] === garde) ? garde : '';
+}
+pays.addEventListener('change', () => { region.value = ''; poserRegion(); });
+window.__poserRegion = poserRegion;
+// La demande (maquette : rien n'est envoyé).
+const form = document.getElementById('form'), courriel = document.getElementById('courriel'), accord = document.getElementById('accord'), pourquoi = document.getElementById('pourquoi');
+pourquoi.addEventListener('input', () => { document.getElementById('compte').textContent = pourquoi.value.length + ' / 500'; });
+// La demande gardée par le serveur du jeu (dossier 72) : « reçue » SEULEMENT quand il répond qu'il l'a gardée (201) ;
+// sinon l'échec en mots simples, et la fiche reste remplie. « site » est le champ piège (invisible), « duree » le temps
+// passé depuis l'affichage de la page (un humain met bien plus que 3 secondes à remplir la fiche).
+let envoiEnCours = false;
+async function envoyerAuServeur(tel) {
+  if (envoiEnCours) return;
+  const bouton = form.querySelector('button[type="submit"]'), errEnvoi = document.getElementById('err-envoi');
+  errEnvoi.textContent = ''; envoiEnCours = true; bouton.disabled = true; bouton.textContent = T.envoiEnCours[langue];
+  const corps = { courriel: courriel.value.trim(), telephone: tel.value, pays: pays.value, region: pays.value === 'autre' ? '' : region.value,
+    autrePays: pays.value === 'autre' ? autrePays.value.trim() : '', ville: document.getElementById('ville').value.trim(), pourquoi: pourquoi.value.trim(),
+    accord: accord.checked, langue: langue, site: document.getElementById('site').value, duree: Date.now() - AFFICHEE };
+  let r = null, rep = {};
+  const arret = new AbortController(), minuterie = setTimeout(() => arret.abort(), 15000);
+  try {
+    r = await fetch(SERVEUR + '/v1/demandes-beta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps),
+      credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: arret.signal });
+    rep = await r.json().catch(() => ({}));
+  } catch (err) { r = null; }
+  clearTimeout(minuterie);
+  envoiEnCours = false; bouton.disabled = false; bouton.textContent = T.envoyer[langue];
+  if (r && r.status === 201 && rep.recue === true) { form.hidden = true; const m = document.getElementById('merci'); m.hidden = false; m.focus(); return; }
+  const CHAMPS = { courriel: ['err-courriel', 'errCourriel'], telephone: ['err-tel', 'errTel'], pays: ['err-pays', 'errPays'], region: ['err-pays', 'errPays'],
+    autrePays: ['err-pays', 'errPays'], pourquoi: ['err-pourquoi', 'errPourquoi'], accord: ['err-accord', 'errAccord'] };
+  if (r && rep.code === 'CHAMP_INVALIDE' && CHAMPS[rep.champ]) { document.getElementById(CHAMPS[rep.champ][0]).textContent = T[CHAMPS[rep.champ][1]][langue]; return; }
+  let texte = T.errEnvoi[langue];
+  if (r && rep.code === 'CHAMP_INVALIDE' && rep.champ === 'ville') texte = T.errVille[langue];
+  else if (r && r.status === 429) texte = T.errTrop[langue].replace('{n}', String(Math.max(1, Math.ceil((Number(r.headers.get('Retry-After')) || 600) / 60))));
+  else if (r && rep.code === 'COMPLET') texte = T.errComplet[langue];
+  else if (r && r.status >= 400 && r.status < 500) texte = T.errRefus[langue];
+  else if (r) texte = T.errServeur[langue];
+  errEnvoi.textContent = texte;
+}
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const tel = form.querySelector('input[name="tel"]:checked');
+  const okC = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(courriel.value.trim()), okT = !!tel, okP = pourquoi.value.trim().length >= 10, okA = accord.checked;
+  const okL = pays.value === 'autre' ? autrePays.value.trim().length >= 2 : !!pays.value && !!region.value;
+  document.getElementById('err-courriel').textContent = okC ? '' : T.errCourriel[langue];
+  document.getElementById('err-tel').textContent = okT ? '' : T.errTel[langue];
+  document.getElementById('err-pays').textContent = okL ? '' : T.errPays[langue];
+  document.getElementById('err-pourquoi').textContent = okP ? '' : T.errPourquoi[langue];
+  document.getElementById('err-accord').textContent = okA ? '' : T.errAccord[langue];
+  courriel.classList.toggle('invalide', !okC);
+  if (!okC) { courriel.focus(); return; }
+  if (!okT) { form.querySelector('input[name="tel"]').focus(); return; }
+  if (!okL) { (pays.value && pays.value !== 'autre' ? region : pays.value === 'autre' ? autrePays : pays).focus(); return; }
+  if (!okP) { pourquoi.focus(); return; }
+  if (!okA) { accord.focus(); return; }
+  if (SERVEUR) { envoyerAuServeur(tel); return; }
+  if (PUBLIC) {
+    // Pas de serveur : la demande part par le courriel du visiteur, qu'il envoie lui-même. Rien n'est gardé par la page.
+    const ville = document.getElementById('ville').value.trim();
+    const corps = [T.champ[langue] + ' : ' + courriel.value.trim(), T.tel[langue] + ' : ' + (tel.value === 'iphone' ? 'iPhone' : 'Android'), T.pays[langue] + ' : ' + (pays.value === 'autre' ? autrePays.value.trim() : pays.options[pays.selectedIndex].text), pays.value === 'autre' ? null : T[pays.value === 'CA' ? 'regionCA' : 'regionUS'][langue] + ' : ' + region.options[region.selectedIndex].text, ville ? T.ville[langue].split(' (')[0] + ' : ' + ville : null, '', T.pourquoi[langue], pourquoi.value.trim()].filter(x => x !== null).join(String.fromCharCode(10));
+    const lien = 'mailto:contact@projethexagon.com?subject=' + encodeURIComponent(T.sujet[langue]) + '&body=' + encodeURIComponent(corps);
+    document.getElementById('lien-courriel').href = lien;
+    location.href = lien;
+  }
+  form.hidden = true; const m = document.getElementById('merci'); m.hidden = false; m.focus();
+});
+</script>
+</body>
+</html>
