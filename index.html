@@ -243,6 +243,11 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
   html { scroll-snap-type: y mandatory; }
   .ouverture, .carte, .nuit, .refuge, .rang, .fin { scroll-snap-align: start; }   /* la demande et le pied : une seule zone, qui défile librement */
   html.libre { scroll-snap-type: none; }   /* dans la demande : un défilement ordinaire, jusqu'en bas */
+  /* Le recalage du défilement sur iPhone (Julien, 4 décembre 2026, deux vidéos : la fiche se pose 20 points trop haut, puis
+     « elle descend un petit peu ») : chaque fiche portait l'apparition .rev, donc un décalage de 22 px tant qu'elle n'était
+     pas vue ; Safari visait la fiche décalée, puis se recalait quand elle revenait à sa place. Une fiche où le défilement
+     s'arrête ne doit jamais être déplacée : elle apparaît par l'opacité seule. */
+  .js .carte.rev, .js .carte.rev.vu { transform: none; }
   .ouverture { scroll-margin-top: 60px; }   /* le premier écran : l'en-tête (qui reste collé en haut) et l'ouverture ensemble */
   /* Essai du 4 décembre 2026 (Julien, iPhone sous iOS 27.2 : « ça se repositionne une fois que c'est positionné ») : sans l'arrêt forcé à chaque fiche. */
   .tete .dans { height: 60px; gap: 12px; }
