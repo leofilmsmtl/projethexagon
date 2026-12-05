@@ -420,6 +420,198 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
   .carte::before { opacity: 0.3; }
   .planche { background: none; }
 }
+
+/* ===== Debout, téléphone et tablette : chaque section composée pour SON écran (Julien, 4 décembre 2026 au soir : les
+   quatre fiches « ça swipait super fluidement, puis après ça, on tombe à le brouillard cache des merveilles, puis là, on est
+   comme rendu sur une page web où ce qu'on se perd. J'aimerais ça que ça continue à forcer le cadre, mais de manière comme
+   réfléchie »). Mesuré avant : l'ouverture (téléphone avec barres), les merveilles et le Refuge dépassaient leur écran, donc
+   deux arrêts chacun ; le classement était illisible (5 points). Ici chaque section qui arrête le défilement tient dans la
+   hauteur visible (--ecran : 100svh, 100vh sans svh) ; la demande reste une zone libre (le clavier), le pied la suit.
+   Ni transformation sur une section où le défilement s'arrête, ni scroll-snap-stop. ===== */
+@media (orientation: portrait) and (max-width: 1080px), (orientation: portrait) and (pointer: coarse) {
+  :root { --ecran: 100vh; }
+  @supports (height: 100svh) { :root { --ecran: 100svh; } }
+  /* Les merveilles : le titre et les quatre photos en un écran, sous l'en-tête (l'arrêt se fait à 60 points du haut) ; la grille
+     aussi grande que la hauteur le permet. */
+  /* margin-top 60 : la bande de papier entre la fiche 4 et la nuit est celle que couvre l'en-tête ; l'arrêt suivant est à un écran juste. */
+  .nuit { margin-top: 60px; height: calc(var(--ecran) - 60px); min-height: 0; padding: clamp(28px, 4svh, 48px) 0; }
+  .nuit .grille.large { gap: clamp(16px, 3svh, 36px); }
+  .vignettes { width: min(100%, calc(var(--ecran) - 60px - 2 * clamp(28px, 4svh, 48px) - 150px)); margin-inline: auto; }
+  /* Le Refuge : un écran, sa photo prend la place qui reste entre le texte et les écussons. */
+  .refuge { height: var(--ecran); min-height: 0; padding-top: 76px; display: flex; }
+  .refuge > .dans { display: flex; flex-direction: column; justify-content: center; }
+  .refuge .heros { flex: 1 1 0; min-height: 120px; aspect-ratio: auto; }
+  .refuge .heros img { height: 100%; }
+  /* Le classement : un écran ; la capture prend toute la hauteur libre sous le texte. */
+  .rang { height: var(--ecran); min-height: 0; padding-top: 76px; padding-bottom: 22px; align-items: stretch; }
+  .rang .dans.grille { display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+  .rang .planche { min-height: 0; height: 100%; }
+  .rang .planche .tel { height: 100%; max-width: 100%; }
+}
+/* Téléphone debout : l'ouverture tient aussi avec les barres du navigateur (la photo prend ce qui reste) ; le classement,
+   trop petit en forme de téléphone pour se lire, devient une carte qui cadre ses lignes, à toute la largeur. */
+@media (max-width: 699px) and (orientation: portrait) {
+  .ouverture { height: calc(var(--ecran) - 60px); min-height: 0; padding: 10px 0 16px; }
+  .ouverture .dans { height: 100%; }
+  .ouverture h1 { font-size: clamp(32px, calc(var(--ecran) * 0.062), 42px); }
+  .ouverture .ligne { margin-top: clamp(10px, 2svh, 18px); font-size: clamp(15px, calc(var(--ecran) * 0.025), 16.5px); }
+  .appels { margin-top: clamp(14px, 2.6svh, 22px); }
+  /* La phrase des atouts sur une ligne jusqu'à 360 de large, en français comme en anglais. */
+  .atouts { margin-top: clamp(10px, 2svh, 16px); font-size: min(16.5px, 3.6vw); }
+  .ouverture .heros { min-height: 120px; margin-top: clamp(14px, 2.6svh, 22px); }
+  .refuge .heros { max-height: calc(100vw - 2 * var(--gout)); }
+  .ruche { --c: min(calc((100vw - 2 * var(--gout) - 30px) / 4.5), calc(var(--ecran) * 0.1), 80px); margin-top: 14px; }
+  /* La carte cadre des lignes ENTIÈRES de l'image (780 × 1688) : x 30 à 750, y 465 (sous « Hex possédés ») à 1320 (entre les
+     lignes 25 et 26) ; aussi grande que la place le permet, sans jamais couper une ligne. Si la place est plus large que haute
+     (petit écran, barres visibles), lignes 16 à 22 seulement (y 465 à 1075), pour rester au-dessus de 10 points. */
+  .rang .planche { container-type: size; align-items: center; }
+  .rang .planche .tel { height: auto; width: min(100cqw, 100cqh * 720 / 855); aspect-ratio: 720 / 855; max-width: none; }
+  .rang .planche .tel img { position: absolute; left: -4.167%; top: -54.386%; width: 108.333%; height: auto; max-width: none; object-fit: fill; }
+  @container (min-aspect-ratio: 19 / 20) {
+    .rang .planche .tel { width: min(100cqw, 100cqh * 720 / 610); aspect-ratio: 720 / 610; }
+    .rang .planche .tel img { top: -76.230%; }
+  }
+}
+
+/* ===== Téléphone couché (Julien, 4 décembre 2026 au soir, sur son iPhone : « quand je bascule en mode horizontal sur mon
+   iPhone, tout brise. Est-ce que tu peux me faire de quoi d'intelligent qui va faire en sorte que ça fonctionne? »).
+   Safari ne laisse pas une page verrouiller l'orientation : la page s'adapte. Ce bloc ne vise QUE le téléphone tenu à
+   l'horizontale (écran large et bas : 667 × 375 à 956 × 440 points, 315 à 440 de haut avec les barres de Safari) ; le
+   portrait, la tablette et l'ordinateur n'en voient rien. Il se pose sur le mode téléphone (une section par écran) :
+   - chaque section qui arrête le défilement tient dans la hauteur visible (--ecran : 100svh, 100vh sans svh), l'image d'un
+     côté et le texte de l'autre ; les tailles suivent la hauteur, pour tenir jusqu'à 315 de haut ;
+   - le défilement garde ses arrêts (une fiche par écran, comme debout) puisque chaque section y tient entière ; la demande
+     et le pied défilent librement, comme debout ;
+   - l'encoche et le coin arrondi : les marges suivent env(safe-area-inset-*), les fonds restent pleine largeur ;
+   - l'en-tête plus bas (52) ; ses cibles et celles du pied à 44 ; il cesse de coller en haut pendant la saisie de la
+     demande, pour laisser au champ la place au-dessus du clavier ;
+   - la levée du brouillard reprend le dessin de l'ordinateur (photo entière en 16:9), jouée à l'arrivée comme sur téléphone.
+   Aucun filtre, aucune image répétée, rien d'animé en plus, aucun texte ajouté ni changé. ===== */
+/* Même mise en page pour la tablette couchée (et une fenêtre de moins de 1080 de large, couchée), qui prend le mode téléphone de
+   la page puisqu'elle est tactile : mesuré avant, son ouverture (954 de haut pour 746), ses merveilles (2 arrêts) et son Refuge
+   (photo de 3 écrans) débordaient. Ses tailles sont relevées plus bas (min-height: 501px). */
+@media (orientation: landscape) and (max-height: 1100px) and (max-width: 1080px), (orientation: landscape) and (max-height: 1100px) and (pointer: coarse) {
+  :root { --ecran: 100vh; --tete: 52px; --bas: max(12px, env(safe-area-inset-bottom));
+    --gout: max(20px, calc(env(safe-area-inset-left) + 12px), calc(env(safe-area-inset-right) + 12px)); }
+  @supports (height: 100svh) { :root { --ecran: 100svh; } }
+  /* Ce qui reste d'un écran sous l'en-tête, moins un petit jeu en haut et la marge du bas. */
+  :root { --utile: calc(var(--ecran) - var(--tete) - 10px - var(--bas)); }
+
+  /* L'en-tête : plus bas, ses cibles à 44. */
+  .tete .dans { height: var(--tete); }
+  .marque { min-height: 44px; }
+  .langue { height: 44px; min-width: 48px; }
+  .tete .court { min-height: 44px; }
+
+  /* L'ouverture : le texte à gauche, la photo entière à droite, le tout dans le premier écran. */
+  .ouverture { scroll-margin-top: var(--tete); min-height: 0; height: calc(var(--ecran) - var(--tete)); padding: 6px 0 var(--bas); display: flex; align-items: center; }
+  .ouverture .dans { width: min(100% - 2 * var(--gout), 1000px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(18px, 3.6vw, 44px); align-items: center; align-content: center; text-align: left; }
+  .ouverture h1 { grid-column: 1; margin: 0; max-width: 14ch; font-size: clamp(25px, calc(var(--ecran) * 0.085), 40px); }
+  .ouverture .ligne { grid-column: 1; margin: clamp(6px, calc(var(--ecran) * 0.025), 12px) 0 0; max-width: 46ch; font-size: clamp(14px, calc(var(--ecran) * 0.037), 16px); line-height: 1.42; }
+  .ouverture .appels { grid-column: 1; justify-content: flex-start; margin-top: clamp(8px, calc(var(--ecran) * 0.035), 16px); }
+  .ouverture .atouts { grid-column: 1; margin-top: clamp(8px, calc(var(--ecran) * 0.03), 14px); font-size: 14px; }
+  .ouverture .appels .btn { width: auto; min-height: 46px; padding: 0 22px; font-size: 16px; }
+  .ouverture .heros { grid-column: 2; grid-row: 1 / span 4; justify-self: center; margin: 0; aspect-ratio: 16 / 9; height: auto; width: min(100%, calc((var(--utile) - 6px) * 16 / 9)); border-radius: 22px; }
+  /* Très bas (iPhone SE couché, barres de Safari visibles : 315 de haut) : le titre et la phrase un cran plus petits pour tenir. */
+  @media (max-height: 340px) { .ouverture h1 { font-size: 24px; } .ouverture .ligne { font-size: 13.5px; line-height: 1.38; } .ouverture .appels { margin-top: 8px; } .ouverture .atouts { margin-top: 6px; font-size: 13px; } }
+
+  /* Les quatre gestes : déjà texte à gauche, boucle à droite ; la boucle prend toute la hauteur libre, hors encoche. */
+  .carte { height: var(--ecran); min-height: 0; padding: calc(var(--tete) + 8px) max(var(--gout), 5vw) var(--bas); column-gap: clamp(28px, 7vw, 88px);
+    grid-template-columns: minmax(0, 27rem) auto; justify-content: center; }   /* le texte et la boucle rapprochés, au centre */
+  .carte h3 { font-size: clamp(21px, calc(var(--ecran) * 0.075), 34px); }
+  .detail { margin-top: 12px; font-size: clamp(15px, calc(var(--ecran) * 0.04), 18px); }
+  .carte .tel { max-height: var(--utile); }
+
+  /* Les merveilles : le titre, puis les quatre photos sur une rangée, à la taille que permet la hauteur. */
+  .nuit { height: var(--ecran); min-height: 0; margin-top: clamp(48px, 8vw, 80px); scroll-margin-top: 0; padding: calc(var(--tete) + 8px) 0 calc(var(--bas) + 10px); display: flex; align-items: center; }
+  .nuit .grille, .nuit .grille.large { width: min(100% - 2 * var(--gout), 1000px); gap: clamp(10px, calc(var(--ecran) * 0.035), 18px); }
+  .nuit h2 { text-align: center; font-size: clamp(22px, calc(var(--ecran) * 0.07), 34px); }
+  .vignettes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: min(100%, calc(4 * (var(--utile) - 80px) + 30px)); margin-inline: auto; }
+  .vignettes figure:nth-child(even) { transform: none; }
+  .vignettes figure { border-radius: 18px; -webkit-mask-box-image: none; mask-border: none; }
+
+  /* Le Refuge : le titre, la phrase et les écussons à gauche, la photo à droite. */
+  .refuge { height: var(--ecran); min-height: 0; padding: calc(var(--tete) + 8px) 0 var(--bas); display: flex; align-items: center; }
+  .refuge > .dans { width: min(100% - 2 * var(--gout), 1000px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: clamp(18px, 3.6vw, 44px); align-items: center; align-content: center; }
+  .refuge h2 { grid-column: 1; font-size: clamp(21px, calc(var(--ecran) * 0.064), 32px); }
+  .refuge .sous { grid-column: 1; margin-top: clamp(6px, calc(var(--ecran) * 0.02), 10px); font-size: clamp(14px, calc(var(--ecran) * 0.036), 16px); line-height: 1.42; }
+  .refuge .heros { grid-column: 2; grid-row: 1 / span 4; justify-self: center; margin: 0; aspect-ratio: 16 / 9; width: min(100%, calc((var(--utile) - 6px) * 16 / 9)); border-radius: 22px; }
+  .refuge .ruche { grid-column: 1; --c: clamp(32px, calc(var(--ecran) * 0.115), 62px); margin: clamp(8px, calc(var(--ecran) * 0.03), 14px) 0 0; }
+  .refuge .legende { grid-column: 1; margin: 6px 0 0; text-align: left; font-size: 14px; line-height: 1.4; }
+
+  /* Le classement : le texte à gauche, la capture entière à droite, à toute la hauteur libre. */
+  .rang { height: var(--ecran); min-height: 0; padding: calc(var(--tete) + 8px) 0 var(--bas); display: flex; align-items: center; }
+  .rang .dans.grille { grid-template-columns: minmax(0, 27rem) auto; justify-content: center; column-gap: clamp(24px, 6vw, 72px); width: min(100% - 2 * var(--gout), 1000px); align-items: center; }
+  .rang h2 { font-size: clamp(22px, calc(var(--ecran) * 0.075), 34px); }
+  .rang .sous { max-width: 40ch; font-size: clamp(14px, calc(var(--ecran) * 0.038), 17px); }
+  /* La capture du classement, entière, tomberait à 6 points à cette hauteur (illisible, retour de Julien) : elle est cadrée
+     sur ses lignes 16 à 25 (x 80 à 700, y 465 à 1320 de l'image de 780 × 1688), à toute la hauteur libre (≥ 10 points). */
+  .rang .planche .tel { height: var(--utile); width: auto; aspect-ratio: 620 / 855; }
+  .rang .planche .tel img { position: absolute; left: -12.903%; top: -54.386%; width: 125.806%; height: auto; max-width: none; object-fit: fill; }
+  /* Très bas (315 à 340) : lignes 16 à 22 seulement (y 465 à 1075), pour rester lisible. */
+  @media (max-height: 340px) { .rang .planche .tel { aspect-ratio: 620 / 610; } .rang .planche .tel img { top: -76.230%; } }
+
+  /* La demande : défile librement ; la fiche à droite, plus large ; l'en-tête cesse de coller pendant la saisie. */
+  .beta { padding-top: calc(var(--tete) + 18px); }
+  .beta .grille { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(18px, 3.6vw, 44px); width: min(100% - 2 * var(--gout), 1000px); }
+  .beta h2 { font-size: clamp(26px, calc(var(--ecran) * 0.08), 40px); }
+  .fiche { scroll-margin-top: calc(var(--tete) + 12px); }
+  .fiche input, .fiche select, .fiche textarea { scroll-margin: 20px 0; }
+  html:has(.fiche :focus) .tete { position: relative; }
+
+  /* Le pied : ses liens à 44, au-dessus de la barre d'accueil. */
+  .pied { margin-top: 40px; }
+  .pied .dans { padding-bottom: calc(20px + var(--bas)); }
+  .pied a:not(.marque) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
+
+  /* La levée du brouillard : la photo est entière, en 16:9, comme sur l'ordinateur ; même dessin (hexagones de 13 % de sa
+     largeur, depuis le dragon), joué à l'arrivée. Les hexagones sont posés en largeurs de la photo : une bascule les garde dessus. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .brume { --hx: 13cqw; }
+      .brume i { animation-delay: calc(0.9s + var(--d) * 2.6s); }
+    }
+  }
+
+  /* La tablette couchée (plus de 500 de haut) : les mêmes écrans, à ses tailles. */
+  @media (min-height: 501px) {
+    :root { --tete: 60px; --gout: max(32px, 4vw); }
+    .ouverture .dans, .refuge > .dans, .nuit .grille, .nuit .grille.large, .rang .dans.grille, .beta .grille { width: min(100% - 2 * var(--gout), 1160px); }
+    .ouverture h1 { font-size: clamp(40px, calc(var(--ecran) * 0.08), 68px); }
+    .ouverture .ligne { font-size: 18px; max-width: 40ch; }
+    .ouverture .atouts { font-size: 16px; margin-top: 18px; }
+    .ouverture .appels { margin-top: 24px; }
+    .ouverture .appels .btn { min-height: 54px; font-size: 17px; }
+    .carte h3 { font-size: clamp(30px, calc(var(--ecran) * 0.06), 48px); }
+    .detail { font-size: clamp(16px, calc(var(--ecran) * 0.024), 20px); }
+    .carte { grid-template-columns: minmax(0, 30rem) auto; }
+    .nuit h2 { font-size: clamp(32px, calc(var(--ecran) * 0.06), 52px); }
+    .vignettes { gap: 16px; }
+    .refuge h2 { font-size: clamp(30px, calc(var(--ecran) * 0.055), 46px); }
+    .refuge .sous, .rang .sous { font-size: 18px; }
+    .refuge .legende { font-size: 16px; }
+    .refuge .ruche { --c: clamp(58px, calc(var(--ecran) * 0.1), 96px); }
+    .rang h2 { font-size: clamp(32px, calc(var(--ecran) * 0.06), 52px); }
+    .beta h2 { font-size: clamp(34px, calc(var(--ecran) * 0.06), 52px); }
+  }
+}
+
+/* ===== Variante A du téléphone couché (Julien, 4 décembre 2026 : « si le téléphone est trop petit, on fait juste mettre un
+   logo qui dit […] retourne ton téléphone dans l'autre sens »). Un seul écran sobre, posé PAR-DESSUS la page (qui garde sa
+   place : remis debout, on se retrouve où on était). Borne mesurée : un téléphone couché fait 315 à 440 points de haut
+   (barres comprises), une tablette couchée au moins 700 ; d'où 500. Jamais sur un ordinateur (souris), jamais pendant la
+   saisie : un clavier Android qui rétrécit la fenêtre la rend « couchée » et basse, d'où la garde sur le champ actif. ===== */
+.tourne { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) and (hover: none) {
+  html:not(:has(input:focus, textarea:focus, select:focus)) .tourne { display: flex; }
+  .tourne { position: fixed; inset: 0; z-index: 100; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 24px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    background: var(--papier); color: var(--encre); text-align: center; touch-action: none; overscroll-behavior: contain; }
+  .tourne svg { display: block; width: 56px; height: 74px; flex: none; }
+  .tourne .hx { fill: var(--lavande); }
+  .tourne .tel-trait { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.8; }
+  .tourne p { margin: 0; max-width: 22ch; font: 600 clamp(22px, 6.6vh, 30px)/1.2 var(--titre); letter-spacing: -0.01em; text-wrap: balance; }
+}
 </style>
 <!-- bouton-theme-temporaire : debut -->
 <style>
@@ -589,10 +781,11 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
 </div></footer>
 </div>
 </main>
+<div class="tourne" aria-hidden="true"><svg viewBox="0 0 56 74"><path class="hx" transform="translate(14 0) scale(0.7)" d="M20 3.6c1.5 0 2.9.4 4.2 1.1l8.4 4.9a8.4 8.4 0 0 1 4.2 7.3v6.2c0 3-1.6 5.800-4.2 7.300l-8.4 4.900a8.400 8.400 0 0 1-8.400 0l-8.400-4.900a8.400 8.400 0 0 1-4.200-7.300v-6.200c0-3 1.600-5.800 4.200-7.300l8.400-4.900A8.400 8.400 0 0 1 20 3.600Z"/><rect class="tel-trait" x="16" y="34" width="24" height="38" rx="5"/><path class="tel-trait" d="M25 67.500h6"/></svg><p><span data-t="tourne">Tourne ton téléphone à la verticale.</span></p></div>
 <div class="fil" id="fil" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="collant" id="collant"><a class="btn" href="#beta"><span data-t="appel">Demander l’accès à la bêta</span></a></div>
 <script>
-const T = {"langue":{"en":"FR","fr":"EN"},"langueNom":{"en":"Lire en français","fr":"Read in English"},"navJeu":{"en":"The game","fr":"Le jeu"},"navMerveilles":{"en":"Wonders","fr":"Merveilles"},"navBeta":{"en":"Beta","fr":"Bêta"},"quebec":{"en":"Developed in Québec.","fr":"Développé au Québec."},"gratuit":{"en":"Free.","fr":"Gratuit."},"sansPub":{"en":"No ads.","fr":"Sans publicité."},"accroche":{"en":"Your city, one hexagon at a time.","fr":"Ta ville, un hexagone à la fois."},"ligne":{"en":"A territory game you play outside, on foot. Your map uncovers wherever you walk. The hexagons you take can be stolen by other players.","fr":"Un jeu de territoire qui se joue dehors, à pied. Ta carte se dévoile là où tu passes. Les hexagones que tu prends, d’autres joueurs peuvent venir te les voler."},"appel":{"en":"Apply for the beta","fr":"Demander l’accès à la bêta"},"voir":{"en":"See the game","fr":"Voir le jeu"},"comment":{"en":"How it plays","fr":"Comment ça se joue"},"marche":{"en":"The fog lifts where you walk","fr":"Le brouillard se lève où tu marches"},"marcheD":{"en":"Every hexagon you cross comes out of the fog and stays on your map.","fr":"Chaque hexagone traversé sort du brouillard et reste sur ta carte."},"recolte":{"en":"Gather resources on your way","fr":"Récolte des ressources en chemin"},"recolteD":{"en":"It takes quartz to claim a hexagon. It takes a ruby to claim a wonder.","fr":"Il faut des quartz pour prendre un hexagone. Il faut un rubis pour prendre une merveille."},"prends":{"en":"Hold to take a hex. Three in a row raise your flag.","fr":"Appuie pour prendre une case. Trois collées lèvent ton drapeau."},"garde":{"en":"Every hex can be taken, and taken back.","fr":"Chaque case peut être prise, et reprise."},"vol":{"en":"Take a hexagon or steal one","fr":"Prends un hexagone ou vole-le"},"volD":{"en":"With three side by side, your flag goes up. Another player can take them back.","fr":"À trois hexagones collés, ton drapeau se lève. Un autre joueur peut te les reprendre."},"prendsMerveille":{"en":"Collect every wonder","fr":"Collectionne toutes les merveilles"},"prendsMerveilleD":{"en":"Every wonder you claim goes to your Realm.","fr":"Chaque merveille prise va dans ton Refuge."},"merveilles":{"en":"The fog hides wonders.","fr":"Le brouillard cache des merveilles."},"formT":{"en":"Become a beta tester.","fr":"Deviens bêta-testeur."},"formS":{"en":"The beta is closed for now. Every request is read before an invitation goes out by email.","fr":"La bêta est fermée pour l’instant. Chaque demande est lue avant qu’une invitation parte par courriel."},"etape1":{"en":"Send your request.","fr":"Envoie ta demande."},"etape2":{"en":"It gets read.","fr":"Elle est lue."},"etape3":{"en":"If it is accepted, the invitation arrives by email.","fr":"Si elle est retenue, l’invitation arrive par courriel."},"champ":{"en":"Your email","fr":"Ton courriel"},"champAide":{"en":"Use the one on your Apple or Google account, since the invitation is sent there.","fr":"Utilise celui de ton compte Apple ou Google, c’est là que l’invitation est envoyée."},"tel":{"en":"Your phone","fr":"Ton téléphone"},"pays":{"en":"Your country","fr":"Ton pays"},"paysChoisir":{"en":"Choose","fr":"Choisir"},"paysCA":{"en":"Canada","fr":"Canada"},"paysUS":{"en":"United States","fr":"États-Unis"},"paysAutre":{"en":"Another country","fr":"Un autre pays"},"regionCA":{"en":"Your province or territory","fr":"Ta province ou ton territoire"},"regionUS":{"en":"Your state","fr":"Ton État"},"regionAutre":{"en":"Which country?","fr":"Quel pays ?"},"ville":{"en":"Your city (optional)","fr":"Ta ville (facultatif)"},"errPays":{"en":"Choose your country, then your province or state.","fr":"Choisis ton pays, puis ta province ou ton État."},"pourquoi":{"en":"Why do you want to test the game?","fr":"Pourquoi veux-tu tester le jeu ?"},"accord":{"en":"I am 14 or older and I agree that my request is used to run the beta.","fr":"J’ai 14 ans ou plus et j’accepte que ma demande serve à gérer la bêta."},"envoyer":{"en":"Send my request","fr":"Envoyer ma demande"},"desabo":{"en":"You can have your request deleted at any time.","fr":"Tu peux faire effacer ta demande en tout temps."},"politique":{"en":"Privacy policy","fr":"Politique de confidentialité"},"errCourriel":{"en":"Enter a valid email.","fr":"Entre un courriel valide."},"errTel":{"en":"Choose your phone.","fr":"Choisis ton téléphone."},"errPourquoi":{"en":"Write a few words.","fr":"Écris quelques mots."},"errAccord":{"en":"Check the box to agree.","fr":"Coche la case pour accepter."},"refuge":{"en":"Fill your Realm, one wonder at a time.","fr":"Remplis ton Refuge, une merveille à la fois."},"refugeEcussons":{"en":"Every wonder you find leaves its badge there.","fr":"Chaque merveille trouvée y laisse son écusson."},"refugeD":{"en":"The Realm has a place for every wonder. Complete your collection.","fr":"Le Refuge a une place pour chaque merveille. Complète ta collection."},"classement":{"en":"See where you rank.","fr":"Regarde où tu te classes."},"classementD":{"en":"The ranking counts the hexagons each player owns: this month or all time, worldwide or among friends.","fr":"Le classement compte les hexagones de chaque joueur : ce mois-ci ou depuis toujours, dans le monde ou entre amis."},"altClassement":{"en":"In the game: the ranking page, with the hexagons owned by each player this month.","fr":"Dans le jeu : la page du classement, avec les hexagones possédés par chaque joueur ce mois-ci."},"altRefuge":{"en":"In the game: the Realm, with the wonders found so far.","fr":"Dans le jeu : le Refuge, avec les merveilles trouvées jusqu’ici."},"envoiNote":{"en":"The button opens your email, already filled in, addressed to contact@projethexagon.com.","fr":"Le bouton ouvre ton courriel, déjà rempli, adressé à contact@projethexagon.com."},"merciPublic":{"en":"Your email is ready. Send it to complete your request.","fr":"Ton courriel est prêt. Envoie-le pour finir ta demande."},"merciAide":{"en":"Nothing opened? Write to","fr":"Rien ne s’est ouvert ? Écris à"},"sujet":{"en":"Projet Hexagon: beta request","fr":"Projet Hexagon : demande de bêta"},"credit":{"en":"Watercolor map: Stamen Design, CC BY 4.0. Data © OpenStreetMap.","fr":"Carte à l’aquarelle : Stamen Design, CC BY 4.0. Données © OpenStreetMap."},"conf":{"en":"Privacy","fr":"Confidentialité"},"supp":{"en":"Delete your account","fr":"Supprimer ton compte"},"contact":{"en":"Contact","fr":"Contact"},"altOuverture":{"en":"In the game.","fr":"Dans le jeu."},"altMarche":{"en":"In the game.","fr":"Dans le jeu."},"altRecolte":{"en":"In the game.","fr":"Dans le jeu."},"altPrends":{"en":"In the game: the Claim hex button is held; the dragon runs around the hex and draws its border.","fr":"Dans le jeu : le bouton « Prendre l’hex » est maintenu ; le dragon court autour de la case et trace son contour."},"altGarde":{"en":"In the game.","fr":"Dans le jeu."},"altMerveilles":{"en":"In the game.","fr":"Dans le jeu."},"alt-merveille-1":{"en":"A wonder in the game: a Far West train station.","fr":"Une merveille du jeu : une gare du Far West."},"alt-merveille-2":{"en":"A wonder in the game: a pool with its diving tower.","fr":"Une merveille du jeu : une piscine et son plongeoir."},"alt-merveille-3":{"en":"A wonder in the game: a castle in the clouds.","fr":"Une merveille du jeu : un château dans les nuages."},"alt-merveille-4":{"en":"A wonder in the game: a sinking ocean liner.","fr":"Une merveille du jeu : un paquebot qui sombre."}}, LIENS = {"conf":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"politique":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"supp":{"en":"https://projethexagon.com/en/delete-account","fr":"https://projethexagon.com/suppression-compte"},"contact":{"en":"mailto:contact@projethexagon.com","fr":"mailto:contact@projethexagon.com"}}, PUBLIC = true, PROVINCES = [["Alberta","Alberta"],["Colombie-Britannique","British Columbia"],["Île-du-Prince-Édouard","Prince Edward Island"],["Manitoba","Manitoba"],["Nouveau-Brunswick","New Brunswick"],["Nouvelle-Écosse","Nova Scotia"],["Nunavut","Nunavut"],["Ontario","Ontario"],["Québec","Quebec"],["Saskatchewan","Saskatchewan"],["Terre-Neuve-et-Labrador","Newfoundland and Labrador"],["Territoires du Nord-Ouest","Northwest Territories"],["Yukon","Yukon"]], ETATS = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"];
+const T = {"langue":{"en":"FR","fr":"EN"},"langueNom":{"en":"Lire en français","fr":"Read in English"},"navJeu":{"en":"The game","fr":"Le jeu"},"navMerveilles":{"en":"Wonders","fr":"Merveilles"},"navBeta":{"en":"Beta","fr":"Bêta"},"quebec":{"en":"Developed in Québec.","fr":"Développé au Québec."},"gratuit":{"en":"Free.","fr":"Gratuit."},"sansPub":{"en":"No ads.","fr":"Sans publicité."},"accroche":{"en":"Your city, one hexagon at a time.","fr":"Ta ville, un hexagone à la fois."},"ligne":{"en":"A territory game you play outside, on foot. Your map uncovers wherever you walk. The hexagons you take can be stolen by other players.","fr":"Un jeu de territoire qui se joue dehors, à pied. Ta carte se dévoile là où tu passes. Les hexagones que tu prends, d’autres joueurs peuvent venir te les voler."},"appel":{"en":"Apply for the beta","fr":"Demander l’accès à la bêta"},"voir":{"en":"See the game","fr":"Voir le jeu"},"comment":{"en":"How it plays","fr":"Comment ça se joue"},"marche":{"en":"The fog lifts where you walk","fr":"Le brouillard se lève où tu marches"},"marcheD":{"en":"Every hexagon you cross comes out of the fog and stays on your map.","fr":"Chaque hexagone traversé sort du brouillard et reste sur ta carte."},"recolte":{"en":"Gather resources on your way","fr":"Récolte des ressources en chemin"},"recolteD":{"en":"It takes quartz to claim a hexagon. It takes a ruby to claim a wonder.","fr":"Il faut des quartz pour prendre un hexagone. Il faut un rubis pour prendre une merveille."},"prends":{"en":"Hold to take a hex. Three in a row raise your flag.","fr":"Appuie pour prendre une case. Trois collées lèvent ton drapeau."},"garde":{"en":"Every hex can be taken, and taken back.","fr":"Chaque case peut être prise, et reprise."},"vol":{"en":"Take a hexagon or steal one","fr":"Prends un hexagone ou vole-le"},"volD":{"en":"With three side by side, your flag goes up. Another player can take them back.","fr":"À trois hexagones collés, ton drapeau se lève. Un autre joueur peut te les reprendre."},"prendsMerveille":{"en":"Collect every wonder","fr":"Collectionne toutes les merveilles"},"prendsMerveilleD":{"en":"Every wonder you claim goes to your Realm.","fr":"Chaque merveille prise va dans ton Refuge."},"merveilles":{"en":"The fog hides wonders.","fr":"Le brouillard cache des merveilles."},"formT":{"en":"Become a beta tester.","fr":"Deviens bêta-testeur."},"formS":{"en":"The beta is closed for now. Every request is read before an invitation goes out by email.","fr":"La bêta est fermée pour l’instant. Chaque demande est lue avant qu’une invitation parte par courriel."},"etape1":{"en":"Send your request.","fr":"Envoie ta demande."},"etape2":{"en":"It gets read.","fr":"Elle est lue."},"etape3":{"en":"If it is accepted, the invitation arrives by email.","fr":"Si elle est retenue, l’invitation arrive par courriel."},"champ":{"en":"Your email","fr":"Ton courriel"},"champAide":{"en":"Use the one on your Apple or Google account, since the invitation is sent there.","fr":"Utilise celui de ton compte Apple ou Google, c’est là que l’invitation est envoyée."},"tel":{"en":"Your phone","fr":"Ton téléphone"},"pays":{"en":"Your country","fr":"Ton pays"},"paysChoisir":{"en":"Choose","fr":"Choisir"},"paysCA":{"en":"Canada","fr":"Canada"},"paysUS":{"en":"United States","fr":"États-Unis"},"paysAutre":{"en":"Another country","fr":"Un autre pays"},"regionCA":{"en":"Your province or territory","fr":"Ta province ou ton territoire"},"regionUS":{"en":"Your state","fr":"Ton État"},"regionAutre":{"en":"Which country?","fr":"Quel pays ?"},"ville":{"en":"Your city (optional)","fr":"Ta ville (facultatif)"},"errPays":{"en":"Choose your country, then your province or state.","fr":"Choisis ton pays, puis ta province ou ton État."},"pourquoi":{"en":"Why do you want to test the game?","fr":"Pourquoi veux-tu tester le jeu ?"},"accord":{"en":"I am 14 or older and I agree that my request is used to run the beta.","fr":"J’ai 14 ans ou plus et j’accepte que ma demande serve à gérer la bêta."},"envoyer":{"en":"Send my request","fr":"Envoyer ma demande"},"desabo":{"en":"You can have your request deleted at any time.","fr":"Tu peux faire effacer ta demande en tout temps."},"politique":{"en":"Privacy policy","fr":"Politique de confidentialité"},"errCourriel":{"en":"Enter a valid email.","fr":"Entre un courriel valide."},"errTel":{"en":"Choose your phone.","fr":"Choisis ton téléphone."},"errPourquoi":{"en":"Write a few words.","fr":"Écris quelques mots."},"errAccord":{"en":"Check the box to agree.","fr":"Coche la case pour accepter."},"refuge":{"en":"Fill your Realm, one wonder at a time.","fr":"Remplis ton Refuge, une merveille à la fois."},"refugeEcussons":{"en":"Every wonder you find leaves its badge there.","fr":"Chaque merveille trouvée y laisse son écusson."},"refugeD":{"en":"The Realm has a place for every wonder. Complete your collection.","fr":"Le Refuge a une place pour chaque merveille. Complète ta collection."},"classement":{"en":"See where you rank.","fr":"Regarde où tu te classes."},"classementD":{"en":"The ranking counts the hexagons each player owns: this month or all time, worldwide or among friends.","fr":"Le classement compte les hexagones de chaque joueur : ce mois-ci ou depuis toujours, dans le monde ou entre amis."},"altClassement":{"en":"In the game: the ranking page, with the hexagons owned by each player this month.","fr":"Dans le jeu : la page du classement, avec les hexagones possédés par chaque joueur ce mois-ci."},"altRefuge":{"en":"In the game: the Realm, with the wonders found so far.","fr":"Dans le jeu : le Refuge, avec les merveilles trouvées jusqu’ici."},"envoiNote":{"en":"The button opens your email, already filled in, addressed to contact@projethexagon.com.","fr":"Le bouton ouvre ton courriel, déjà rempli, adressé à contact@projethexagon.com."},"merciPublic":{"en":"Your email is ready. Send it to complete your request.","fr":"Ton courriel est prêt. Envoie-le pour finir ta demande."},"merciAide":{"en":"Nothing opened? Write to","fr":"Rien ne s’est ouvert ? Écris à"},"sujet":{"en":"Projet Hexagon: beta request","fr":"Projet Hexagon : demande de bêta"},"credit":{"en":"Watercolor map: Stamen Design, CC BY 4.0. Data © OpenStreetMap.","fr":"Carte à l’aquarelle : Stamen Design, CC BY 4.0. Données © OpenStreetMap."},"conf":{"en":"Privacy","fr":"Confidentialité"},"supp":{"en":"Delete your account","fr":"Supprimer ton compte"},"contact":{"en":"Contact","fr":"Contact"},"altOuverture":{"en":"In the game.","fr":"Dans le jeu."},"altMarche":{"en":"In the game.","fr":"Dans le jeu."},"altRecolte":{"en":"In the game.","fr":"Dans le jeu."},"altPrends":{"en":"In the game: the Claim hex button is held; the dragon runs around the hex and draws its border.","fr":"Dans le jeu : le bouton « Prendre l’hex » est maintenu ; le dragon court autour de la case et trace son contour."},"altGarde":{"en":"In the game.","fr":"Dans le jeu."},"altMerveilles":{"en":"In the game.","fr":"Dans le jeu."},"alt-merveille-1":{"en":"A wonder in the game: a Far West train station.","fr":"Une merveille du jeu : une gare du Far West."},"alt-merveille-2":{"en":"A wonder in the game: a pool with its diving tower.","fr":"Une merveille du jeu : une piscine et son plongeoir."},"alt-merveille-3":{"en":"A wonder in the game: a castle in the clouds.","fr":"Une merveille du jeu : un château dans les nuages."},"alt-merveille-4":{"en":"A wonder in the game: a sinking ocean liner.","fr":"Une merveille du jeu : un paquebot qui sombre."},"tourne":{"en":"Turn your phone upright.","fr":"Tourne ton téléphone à la verticale."}}, LIENS = {"conf":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"politique":{"en":"https://projethexagon.com/en/privacy","fr":"https://projethexagon.com/confidentialite"},"supp":{"en":"https://projethexagon.com/en/delete-account","fr":"https://projethexagon.com/suppression-compte"},"contact":{"en":"mailto:contact@projethexagon.com","fr":"mailto:contact@projethexagon.com"}}, PUBLIC = true, PROVINCES = [["Alberta","Alberta"],["Colombie-Britannique","British Columbia"],["Île-du-Prince-Édouard","Prince Edward Island"],["Manitoba","Manitoba"],["Nouveau-Brunswick","New Brunswick"],["Nouvelle-Écosse","Nova Scotia"],["Nunavut","Nunavut"],["Ontario","Ontario"],["Québec","Quebec"],["Saskatchewan","Saskatchewan"],["Terre-Neuve-et-Labrador","Newfoundland and Labrador"],["Territoires du Nord-Ouest","Northwest Territories"],["Yukon","Yukon"]], ETATS = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"];
 const SERVEUR = "", AFFICHEE = Date.now();
 let langue = 'fr';
 try { const p = new URLSearchParams(location.search).get('lang'), g = localStorage.getItem('hexagon-langue'); langue = p === 'en' || p === 'fr' ? p : g === 'en' || g === 'fr' ? g : ((navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en'); } catch (e) { langue = 'fr'; }
