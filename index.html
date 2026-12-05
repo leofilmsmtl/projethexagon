@@ -917,15 +917,39 @@ function jouer(f) {
   const p = v.play(); if (p && p.catch) p.catch(() => { if (immersif.matches) f.classList.remove('joue'); });   // lecture refusée (économie d'énergie) : l'image reste
 }
 function arreter(f, auDebut) { const v = f.querySelector('video'); if (!v || !v.getAttribute('src')) return; if (!v.paused) v.pause(); if (auDebut) { try { v.currentTime = 0; } catch (e) { /* pas encore prête */ } } }
+// Téléphone et tablette : pendant que la fiche arrive, sa boucle (et celle de la voisine) est chargée et attend, à l'arrêt, sur
+// sa première image. Elle part quand la fiche est posée : visible à 90 % ou plus ET le défilement au repos (scrollend, sinon
+// 100 ms sans défilement), après une pose de 160 ms pour que l'œil soit arrivé. Une seule boucle à la fois ; un glissé rapide
+// à travers plusieurs fiches ne lance que celle où il s'arrête. Quittée, elle revient à sa première image. Aucune boucle
+// d'animation : des écouteurs et deux minuteries.
+const vues = new Map(); let bouge = false, repos = 0, depart = 0, enJeu = null;
+function decider() {
+  clearTimeout(depart);
+  if (bouge) return;
+  let f = null; for (const [x, r] of vues) if (r >= 0.9) f = x;
+  if (!f || f === enJeu) return;
+  depart = setTimeout(() => {
+    if (bouge || !(vues.get(f) >= 0.9)) return;
+    for (const x of fiches) if (x !== f) arreter(x, true);
+    enJeu = f;
+    const v = charger(f); if (!v) return;
+    if (v.currentTime) { try { v.currentTime = 0; } catch (e) { /* pas encore prête */ } }
+    jouer(f);
+  }, 160);
+}
+function auRepos() { clearTimeout(repos); bouge = false; decider(); }
+addEventListener('scroll', () => { if (!immersif.matches) return; bouge = true; clearTimeout(depart); clearTimeout(repos); repos = setTimeout(auRepos, 'onscrollend' in window ? 400 : 100); }, { passive: true });
+if ('onscrollend' in window) addEventListener('scrollend', () => { if (immersif.matches) auRepos(); });
 if ('IntersectionObserver' in window) {
   const vue = window.__vue = new IntersectionObserver(es => {
     for (const e of es) {
       const f = e.target;
       if (!immersif.matches) { (e.isIntersecting && e.intersectionRatio >= 0.35 ? jouer : arreter)(f); continue; }
-      if (e.intersectionRatio >= 0.8) { jouer(f); const k = fiches.indexOf(f); for (const d of [k + 1, k - 1]) if (fiches[d]) charger(fiches[d]); }
-      else if (e.intersectionRatio < 0.5) arreter(f, true);
+      if (e.intersectionRatio >= 0.5) { vues.set(f, e.intersectionRatio); charger(f); const k = fiches.indexOf(f); for (const d of [k + 1, k - 1]) if (fiches[d]) charger(fiches[d]); }
+      else { vues.delete(f); arreter(f, true); if (f === enJeu) enJeu = null; }
     }
-  }, { threshold: [0, 0.35, 0.5, 0.8, 1] });
+    if (immersif.matches) decider();
+  }, { threshold: [0, 0.35, 0.5, 0.8, 0.9, 1] });
   for (const f of fiches) vue.observe(f);
   // Le fil de progression : les gestes déjà vus sont pleins, celui en cours avance avec sa boucle.
   const fil = document.getElementById('fil'), traits = fil ? [...fil.children] : [], gestes = fiches.filter(f => f.closest('.carte'));
