@@ -421,6 +421,62 @@ body { background: var(--papier) url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%
   .planche { background: none; }
 }
 </style>
+<!-- bouton-theme-temporaire : debut -->
+<style>
+.bt-theme { position: fixed; z-index: 60; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom));
+  width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--trait); background: var(--champ); color: var(--encre);
+  display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bt-theme svg { width: 22px; height: 22px; display: block; }
+</style>
+<script>
+(function () {
+  var st = null; try { st = window.localStorage; } catch (e) {}
+  function lire(k) { try { return st ? st.getItem(k) : null; } catch (e) { return null; } }
+  function ecrire(k, v) { try { if (st) { if (v == null) st.removeItem(k); else st.setItem(k, v); } } catch (e) {} }
+  var m = /[?&]essai(?:=([^&]*))?(?:&|$)/.exec(location.search);
+  if (m && m[1] === '0') { ecrire('hexa-essai', null); ecrire('hexa-essai-theme', null); return; }
+  if (m) ecrire('hexa-essai', '1');
+  if (!m && lire('hexa-essai') !== '1') return;
+  var appareil = window.matchMedia('(prefers-color-scheme: dark)');
+  var regles = [];
+  function voir(liste) {
+    for (var i = 0; i < liste.length; i++) {
+      var r = liste[i];
+      if (r.media && /prefers-color-scheme/.test(r.media.mediaText)) regles.push([r, r.media.mediaText]);
+      if (r.cssRules) voir(r.cssRules);
+    }
+  }
+  for (var f = 0; f < document.styleSheets.length; f++) { try { voir(document.styleSheets[f].cssRules); } catch (e) {} }
+  var metas = [].map.call(document.querySelectorAll('meta[name="theme-color"][media]'), function (x) { return [x, x.getAttribute('media')]; });
+  function forcer(texte, mode) {
+    if (!mode) return texte;
+    return texte.replace(/\(prefers-color-scheme:\s*dark\)/g, mode === 'sombre' ? 'all' : 'not all')
+                .replace(/\(prefers-color-scheme:\s*light\)/g, mode === 'clair' ? 'all' : 'not all');
+  }
+  function appliquer(mode) {
+    regles.forEach(function (c) { c[0].media.mediaText = forcer(c[1], mode); });
+    metas.forEach(function (c) { c[0].setAttribute('media', forcer(c[1], mode)); });
+    document.documentElement.style.colorScheme = mode === 'sombre' ? 'dark' : mode === 'clair' ? 'light' : '';
+  }
+  var mode = lire('hexa-essai-theme');
+  if (mode !== 'sombre' && mode !== 'clair') mode = null;
+  appliquer(mode);
+  function poser() {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'bt-theme'; b.setAttribute('aria-label', 'Clair / sombre (essai)');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>';
+    b.addEventListener('click', function () {
+      var vu = mode || (appareil.matches ? 'sombre' : 'clair');
+      var autre = vu === 'sombre' ? 'clair' : 'sombre';
+      mode = autre === (appareil.matches ? 'sombre' : 'clair') ? null : autre;
+      ecrire('hexa-essai-theme', mode); appliquer(mode);
+    });
+    document.body.appendChild(b);
+  }
+  if (document.body) poser(); else document.addEventListener('DOMContentLoaded', poser);
+})();
+</script>
+<!-- bouton-theme-temporaire : fin -->
 </head>
 <body id="haut">
 
